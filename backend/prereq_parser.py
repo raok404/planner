@@ -42,12 +42,15 @@ class Normalizer:
         result = re.sub(course_code_pattern, r'\1\2', result)
 
         # add a space before / after parenthesis
-        left_par_pattern = r'\((\S)'
-        right_par_pattern = r'(\S)\)'
-        result = re.sub(left_par_pattern, r'( \1', result)
-        result = re.sub(right_par_pattern, r'\1 )', result)
+        left_par_pattern = r'(\()'
+        right_par_pattern = r'(\))'
+        result = re.sub(left_par_pattern, r'( ', result)
+        result = re.sub(right_par_pattern, r' )', result)
 
         return result
+    
+    def get_tokens(string:str):
+        return Normalizer.normalize(string).split()
         
 def contains_course_code(string:str) -> bool :
         course_code_pattern = r'((\D{3}) (\d{4}\S?))'
@@ -59,7 +62,7 @@ def contains_course_code(string:str) -> bool :
         else:
             return False
 
-class Parser:
+class LeftToRightParser:
     def __init__(self, token_list):
         self.tokens = token_list
         self.index = 0
@@ -121,6 +124,9 @@ class Parser:
 
 
     def parse(self):
+        '''Parses a token list of (), AND, OR, and course codes. Evaluates from the left without operator precedence, and flattens consecutive ANDs and ORs.
+            Returns the root node of the boolean tree.
+        '''
         root = None
 
         if len(self.tokens) == 1:
@@ -145,27 +151,93 @@ class Parser:
 
         return root
 
-# test = Parser(["(", "ACB1000", "OR", "DEF2000", "OR", "ACP1233", ")", "AND", "(", "EFG3000", "OR", "GHS2020", ")"])
-# test.parse().print()
-
-# test = Parser(["(", "ACB1000", "AND", "DEF2000", "AND", "ACP1233", ")", "OR", "(", "EFG3000", "AND", "GHS2020", ")"])
-# test.parse().print()
-
-# test = Parser(["(", "ACB1000", "AND", "DEF2000", ")", "OR", "(", "EFG3000", "AND", "GHS2020", ")"])
-# test.parse().print()
-
-# test = Parser(["(", "ACB1000", "AND", "DEF2000", ")"])
-# test.parse().print()
-
-# test = Parser(["DEF2000", "OR", "(", "EFG3000", "AND", "GHS2020", ")"])
-# test.parse().print()
         
 
 
 # grammar
-# BOOL_TREE -> EXPRESSION | PARENTHESIS EXPRESSION
-# PARENTHESIS -> (EXPRESSION)
-# EXPRESSION -> AND_EXPRESSION | OR_EXPRESSION | PREREQ
-# AND_EXPRESSION -> PREREQ AND PREREQ | PREREQ AND PARENTHESIS | PARENTHESIS AND PARENTHEIS
-# OR_EXPRESSION -> PREREQ OR PREREQ | PREREQ OR PARENTHESIS | PARENTHESIS OR PARENTHESIS
-# PREREQ -> STRING
+# Expression -> OrExp
+# OrExp -> AndExp | AndExp OR OrExp
+# AndExp -> Primary | AndExp AND Primary
+# Primary -> Course | other prereq | ( Expression )
+
+class RecursiveDescentParser:
+    def __init__(self, token_list):
+        self.tokens = token_list
+        self.i = 0 # index
+
+    def next(self):
+        self.i += 1
+
+    def in_bounds(self):
+        return self.i < len(self.tokens)
+
+    def curr_token(self):
+        return self.tokens[self.i]
+
+    def parse_expr(self):
+        return self.parse_or()
+
+    def parse_or(self):
+        lhs = self.parse_and()
+        
+        while self.in_bounds() and self.curr_token() == "OR":
+            self.next()
+
+            rhs = self.parse_and()
+
+            if lhs.type == ("OR"):
+                if rhs.type != "OR":
+                    lhs.add_child(rhs)
+                else:
+                    for child in rhs.children:
+                        lhs.add_child(child)
+            elif rhs.type == ("OR"):
+                rhs.add_child(lhs)
+                lhs = rhs
+            else:
+                or_node = Node("OR")
+                or_node.add_child(lhs)
+                or_node.add_child(rhs)
+                lhs = or_node
+        return lhs
+
+    def parse_and(self):
+        lhs = self.parse_primary()
+        
+        while self.in_bounds() and self.curr_token() == "AND":
+            self.next()
+
+            rhs = self.parse_primary()
+
+            if lhs.type == ("AND"):
+                if rhs.type != "AND":
+                    lhs.add_child(rhs)
+                else:
+                    for child in rhs.children:
+                        lhs.add_child(child)
+            elif rhs.type == ("AND"):
+                rhs.add_child(lhs)
+                lhs = rhs
+            else:
+                and_node = Node("AND")
+                and_node.add_child(lhs)
+                and_node.add_child(rhs)
+                lhs = and_node 
+        return lhs
+
+    def parse_primary(self):
+        value = self.curr_token()
+        if self.curr_token() == "(":
+            self.next()
+            inner = self.parse_expr()
+
+            if self.curr_token() == ")":
+                self.next()
+            return inner
+
+        else:
+            self.next()
+            return Node("PREREQ", value)
+        
+    def print_tree(self):
+        self.parse_expr().print()
