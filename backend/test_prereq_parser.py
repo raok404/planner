@@ -79,5 +79,53 @@ class TestParser(unittest.TestCase):
 
                 self.assertEqual(True, True)
 
+class TestNodeEvaluate(unittest.TestCase):
+    def test_evaluate_course(self):
+        input1 = ["ECO 2013", "CAP 3027", "COP 3502C"]
+        input2 = ["ECO2013", "", "COP3502C"]
+        outputs = [True, False, True]
+        for i in range(len(input1)):
+            with self.subTest(i = i):
+                tokens = Normalizer.get_tokens(input1[i])
+                parse = RecursiveDescentParser(tokens)
+                self.assertEqual(outputs[i], parse.get_node().evaluate(input2[i]))
+    
+    def test_evaluate_and(self):
+        input1 = ["ECO 2013 and COP 3503C", "CAP 3027 and BSC 2011", "COP 3502C and IDS 2935"]
+        input2 = ["ECO2013 COP3503C", "", "COP3502C"]
+        outputs = [True, False, False]
+        for i in range(len(input1)):
+            with self.subTest(i = i):
+                tokens = Normalizer.get_tokens(input1[i])
+                parse = RecursiveDescentParser(tokens)
+                node = parse.get_node()
+                node.print()
+                self.assertEqual(outputs[i], node.evaluate(input2[i]))
+
+    def test_evaluate_or(self):
+        input1 = ["ECO 2013 or COP 3503C", "CAP 3027 or BSC 2011", "COP 3502C or IDS 2935"]
+        input2 = ["ECO2013 COP3503C", "COP2345", "COP3502C"]
+        outputs = [True, False, True]
+        for i in range(len(input1)):
+            with self.subTest(i = i):
+                tokens = Normalizer.get_tokens(input1[i])
+                parse = RecursiveDescentParser(tokens)
+                node = parse.get_node()
+                node.print()
+                self.assertEqual(outputs[i], node.evaluate(input2[i]))
+
+    def test_evaluate_parenthesis(self):
+        input1 = ["ECO 2013 or (COP 3503C and COT3100)", "ECO 2013 or (COP 3503C and COT3100)", "ECO 2013 or (COP 3503C and COT3100)"]
+        input2 = ["ECO2013 COP3503C", "COP2345", "COP3503C COT3100"]
+        outputs = [True, False, True]
+        for i in range(len(input1)):
+            with self.subTest(i = i):
+                tokens = Normalizer.get_tokens(input1[i])
+                parse = RecursiveDescentParser(tokens)
+                node = parse.get_node()
+                node.print()
+                self.assertEqual(outputs[i], node.evaluate(input2[i]))
+
+
 if __name__ == '__main__':
     unittest.main()

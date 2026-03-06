@@ -14,9 +14,22 @@ class Node:
     def add_child(self, new_node):
         self.children.append(new_node)
 
-    def evaluate(self):
-        # will recursively call evaluate on children
-        pass
+    def evaluate(self, courses_taken):
+        if self.type == "PREREQ":
+            return self.value in courses_taken
+        elif self.type == "AND":
+            for child in self.children:
+                if not child.evaluate(courses_taken):
+                    return False
+            return True
+        elif self.type == "OR":
+            for child in self.children:
+                if child.evaluate(courses_taken):
+                    return True
+            return False
+        else:
+            print("Not a valid node")
+            return False
 
     def print(self, tab_count=0):
         if self.children:
@@ -241,3 +254,6 @@ class RecursiveDescentParser:
         
     def print_tree(self):
         self.parse_expr().print()
+
+    def get_node(self):
+        return self.parse_expr()
