@@ -34,17 +34,28 @@ class Program:
         self.url = self.base_url + url_str
         self.courses = []
         self.electives = []
-        self.type = type_str
+        self.type = type_str # "major" "minor" "certificate"
+        self.soup = None
     
     def print(self):
         print(f"{self.name} {self.type} in {self.college}, url: {self.url}")
 
     def set_program_info(self):
-        soup = Crawler.get_page(self.url)
-        about_text = soup.find("div", id="about-major").ul.get_text()
+        """Initializes other """
+        if not self.soup:
+            return False
+        about_text = self.soup.find("div", id="about-major").ul.get_text()
 
         self.college = re.search(r'College: (.*?)\n', about_text).group(1)
         self.degree = re.search(r'Degree: (.*?)\n', about_text).group(1)
+    
+    def append_to_csv(self, csv_file_path):
+        with open(csv_file_path, mode="a", encoding="utf-8", newline="") as csvfile:
+            try:
+                writer = csv.writer(csvfile)
+                writer.writerow([self.name, self.type, self.url])
+            except Exception as e:
+                print("An error occurred while writing " + self.url)
         
 
 
@@ -60,23 +71,75 @@ class ProgramsWebsite:
     '''Utility class to scrape information about degree programs'''
     url = "https://catalog.ufl.edu/UGRD/programs/"
     
-    def get_programs():
+    def get_program_divs():
+        """Returns the program divs from the program site."""
         soup = Crawler.get_page(ProgramsWebsite.url)
         program_divs = soup.find_all("div", class_="text-container")
         return program_divs
 
-    def create_program(program_div):
+    def write_programs(program_div, csv_file):
+        """Finds the url, checks if it's linking to a program or not, then writes to csv"""
         name = program_div.find("span", class_="title").get_text(strip=True)
+        name = name.strip('"')
         if " |" in name:
-            name = name.split(" |")[0]
-        type = program_div.find("span", class_="type").get_text(strip=True)
-        if " |" in type:
-            type = type.split(" |")[0]
+            name = name.split(" |")[0] + " (" + ", ".join(name.split(" | ")[1:]) + ")"
+        program_type = program_div.find("span", class_="type").get_text(strip=True)
+        if " |" in program_type:
+            program_type = program_type.split(" |")[0] + " (" + ", ".join(program_type.split(" | ")[1:]) + ")"
         url = program_div.find("a", class_="learn-more").attrs.get("href", None)
 
-        if (name and type and url):
-            p = Program(name, url, type)
-            return p
+        if (name and program_type and url):
+            potential_program_soup = Crawler.get_page("https://catalog.ufl.edu" + url)
+            urls = ProgramsWebsite.scrape_program_url(url, potential_program_soup)
+            for program_url in urls:
+                program = Program(name, program_url, program_type)
+                program.append_to_csv(csv_file)
+                    
+
+                
+                
+    
+    def is_program_url(url, soup=None)->bool:
+        """Checks if the url (a relative url from 'catalog.ufl.edu') links to a page containing a model semester plan.
+        Can pass in a BeautifulSoup of that url to prevent rescraping"""
+        if not soup:
+            soup = Crawler.get_page("https://catalog.ufl.edu" + url)
+        try:
+            if soup.find("div", id="modelsemesterplantextcontainer"):
+                return True
+            elif soup.find("table", class_="sc_courselist"):
+                return True
+            else:
+                return False 
+        except Exception as e:
+            print("Exception occurred when checking " + url)
+            return False
+        
+    def scrape_program_url(url, soup=None)->list:
+        """If the url is a program url, returns a list of that url.
+        If not, searches for program urls on that page and returns a list of any program urls. List may be empty.
+        Can pass in a BeautifulSoup to avoid rescraping"""
+        program_urls = []
+        if not soup:
+            soup = Crawler.get_page("https://catalog.ufl.edu" + url)
+        if ProgramsWebsite.is_program_url(url, soup):
+            program_urls.append(url)
+        else:
+            try:
+                major_div = soup.find("div", id="about-major")
+                if major_div:
+                    links = major_div.ul.find_all("a", href=True)
+                    for i in range(len(links)):
+                        if i == 0:
+                            continue
+                        link = links[i]["href"]
+                        next_soup = Crawler.get_page("https://catalog.ufl.edu" + link)
+                        if "/UGRD/" in link and ProgramsWebsite.is_program_url(link, next_soup):
+                            program_urls.append(link)
+            except Exception as e:
+                print("Exception occurred when scraping for program urls on " + url)
+        return program_urls
+
 
 class CatalogWebsite:
     '''Utility class that scrapes the course catalog'''
@@ -127,27 +190,26 @@ class CatalogWebsite:
 
 
     
+def create_all_programs_csv():
+    program_list = []
 
-# program_list = []
-
-# program_divs = ProgramsWebsite.get_programs()
-# for program in program_divs:
-#     program_list.append(ProgramsWebsite.create_program(program))
-
-# program_list[0].create_program()
-# program_list[0].print()
-
-# program_list[7].create_program()
-# program_list[7].print()
-
-# next step: work on parser for prereqs - tree class
-# scrape model semester plan
+    program_divs = ProgramsWebsite.get_program_divs()
+    for program_div in program_divs:
+        ProgramsWebsite.write_programs(program_div, "programs.csv")
+        sleep(1)
 
 
-# creating csv of all courses
-# links = CatalogWebsite.get_dept_links()
+# next step: work on parser for prereqs - tree class (V)
+# now: scrape model semester plan@
+# work on puting in JSONs instead of CSV
+# work on making a log for the scraper (so we know it works)
 
-# for link in links:
-#     print("Getting courses from " + link)
-#     CatalogWebsite.write_courses_csv(link)
-#     sleep(2)
+
+
+def create_all_course_csv():
+    links = CatalogWebsite.get_dept_links()
+
+    for link in links:
+        print("Getting courses from " + link)
+        CatalogWebsite.write_courses_csv(link)
+        sleep(2)
