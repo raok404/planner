@@ -3,6 +3,7 @@ from urllib.request import urlopen
 import re
 import csv
 from time import sleep
+from datetime import date
 
 class Course:
     def __init__(self, name_str, code_str):
@@ -159,9 +160,12 @@ class CatalogWebsite:
         
         return links
     
-    def write_courses_csv(dept_link):
+    def write_courses_csv(dept_link, file_name):
         page = Crawler.get_page(dept_link)
         courses = page.find_all("div", class_ = "courseblock")
+
+        count = 0
+        errors = []
 
         for course in courses:
             title = course.find("strong").contents[0].get_text(separator=" ").strip()
@@ -179,19 +183,31 @@ class CatalogWebsite:
                 if bold_text and "Prereq" in bold_text.get_text():
                     prereq = extra.get_text()[14:].strip('"').strip().strip('"')
                     prereq = prereq.replace("\xa0", " ")
+                    prereq = prereq.replace(",", ";")
 
-            with open("courses.csv", "a", newline="", encoding="utf-8") as csvfile:
+            with open(file_name, "a", newline="", encoding="utf-8") as csvfile:
                 try:
                     writer = csv.writer(csvfile)
                     writer.writerow([code, name, credits, prereq])
+                    count += 1
                 except Exception as e:
                     print("Error was found while saving " + title)
+                    errors.append(title)
                     continue
-
-
+        
+        try:
+            with open("course_log.txt", "a", encoding="utf-8") as file:
+                file.write(f"Added {count} courses from {dept_link}\n")
+                if errors:
+                    file.write("\tErrors:\n")
+                    for error in errors:
+                        file.write(f"\t\t{error}\n")
+                else:
+                    file.write("\tNo errors.\n")
+        except Exception as e:
+            print("Error when saving course log.")
     
 def create_all_programs_csv():
-    program_list = []
 
     program_divs = ProgramsWebsite.get_program_divs()
     for program_div in program_divs:
@@ -201,7 +217,6 @@ def create_all_programs_csv():
 
 # next step: work on parser for prereqs - tree class (V)
 # now: scrape model semester plan@
-# work on puting in JSONs instead of CSV
 # work on making a log for the scraper (so we know it works)
 
 
@@ -209,7 +224,14 @@ def create_all_programs_csv():
 def create_all_course_csv():
     links = CatalogWebsite.get_dept_links()
 
+    try:
+        with open("course_log.txt", "a", encoding="utf-8") as file:
+            file.write(f"Writing courses on {date.today()}\n")
+    except Exception as e:
+        print("An error occurred.")
+        
     for link in links:
         print("Getting courses from " + link)
-        CatalogWebsite.write_courses_csv(link)
+        CatalogWebsite.write_courses_csv(link, "courses.csv")
         sleep(2)
+
