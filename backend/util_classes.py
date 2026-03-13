@@ -29,14 +29,14 @@ class Program:
     base_url = "https://catalog.ufl.edu"
 
     def __init__(self, name_str, url_str, type_str):
-        self.college = None
-        self.name = name_str
-        self.degree = None
-        self.url = self.base_url + url_str
-        self.courses = []
-        self.electives = []
-        self.type = type_str # "major" "minor" "certificate"
-        self.soup = None
+        self.college:str = None
+        self.name:str = name_str
+        self.degree:str = None
+        self.url:str = self.base_url + url_str
+        self.courses:list = []
+        self.electives:list = []
+        self.type:str = type_str # "major" "minor" "certificate"
+        self.soup:BeautifulSoup = None
     
     def print(self):
         print(f"{self.name} {self.type} in {self.college}, url: {self.url}")
@@ -57,6 +57,55 @@ class Program:
                 writer.writerow([self.name, self.type, self.url])
             except Exception as e:
                 print("An error occurred while writing " + self.url)
+    
+    def set_soup(self):
+        self.soup = Crawler.get_page(self.url)
+    
+    def populate_prereqs(self):
+        if not self.soup:
+            self.set_soup()
+        if "major" in self.type:
+            try:
+                sem_plan_table = self.soup.find("table", attrs={"pdfnorepeatheader": "true"})
+                rows = sem_plan_table.find_all("tr", class_=re.compile("even|odd"))
+
+                courses = []
+                for row in rows:
+                    if row.find("td", class_="codecol"):
+                        course_table_text = row.find("td", class_="codecol").text
+                        course_table_text = course_table_text.replace("\n", "").replace("\xa0", " ")
+
+                        course_code_pattern = r'([A-Z]{3} \d{4}[A-Z]?)'
+                        course_codes = re.findall(course_code_pattern, course_table_text)
+
+                        course_code_lab_edge_case_pattern = r'([A-Z]{3}) \d{4}& (\d{4}[A-Z]?)'
+                        lab_pattern = re.compile(course_code_lab_edge_case_pattern)
+                        if lab_pattern.search(course_table_text):
+                            lab = re.sub(course_code_lab_edge_case_pattern, r'\1 \2', course_table_text)
+                            course_codes.append(lab)
+
+                        courses += course_codes
+
+                self.courses = courses
+                    
+            except Exception as e:
+                print(e)
+                print("\t this error occurred when trying to get prereqs for " + self.name)
+        elif "minor" in self.type:
+            pass
+        elif "cert" in self.type:
+            pass
+        else:
+            print(f"{self.name} does not have a valid program type.")
+
+    def populate_info(self):
+        """Scrapes degree type (ba, bs, etc) & college"""
+        if not self.soup:
+            self.set_soup()
+        
+        pass
+    
+
         
 
 
@@ -218,6 +267,10 @@ def create_all_programs_csv():
 # next step: work on parser for prereqs - tree class (V)
 # now: scrape model semester plan@
 # work on making a log for the scraper (so we know it works)
+# hanle corequisites! - maybe also get attributes (like the gen eds, etc)
+# programs should be JSON, courses maybe jsons
+
+# reach: graph stuff: visualizing prereq tree, suggesting next course
 
 
 
@@ -235,3 +288,17 @@ def create_all_course_csv():
         CatalogWebsite.write_courses_csv(link, "courses.csv")
         sleep(2)
 
+
+# stats = Program("Statistics BS", "/UGRD/colleges-schools/UGLAS/STA_BA_BS/STA_BS/", "major")
+# stats.populate_prereqs()
+
+# cs = Program("Computer Science", "/UGRD/colleges-schools/UGENG/CPS_BSCS/", "major")
+# cs.populate_prereqs()
+
+# animals = Program("Anial Sciences", "/UGRD/colleges-schools/UGAGL/ANS_BS/ANS_BS01/", "major")
+# animals.populate_prereqs()
+# print(animals.courses)
+
+# apk = Program("APK", "/UGRD/colleges-schools/UGHHU/APK_BSAP/", "major")
+# apk.populate_prereqs()
+# print(apk.courses)
