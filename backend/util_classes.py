@@ -61,9 +61,10 @@ class Program:
     def set_soup(self):
         self.soup = Crawler.get_page(self.url)
     
-    def populate_prereqs(self):
+    def populate_courses(self):
         if not self.soup:
             self.set_soup()
+
         if "major" in self.type:
             try:
                 sem_plan_table = self.soup.find("table", attrs={"pdfnorepeatheader": "true"})
@@ -90,20 +91,51 @@ class Program:
                     
             except Exception as e:
                 print(e)
-                print("\t this error occurred when trying to get prereqs for " + self.name)
-        elif "minor" in self.type:
-            pass
-        elif "cert" in self.type:
-            pass
+                print("\t this error occurred when trying to get courses for " + self.name)
+
+        elif "minor" in self.type or "cert" in self.type:
+            courses = []
+            try:
+                tables = self.soup.find_all("table", class_="sc_courselist")
+                for table in tables:
+                    rows = table.find_all("tr", class_=re.compile("even|odd"))
+                    for row in rows:
+                        if row.find("td", class_="codecol"):
+                            course_table_text = row.find("td", class_="codecol").text
+                            course_table_text = course_table_text.replace("\n", "").replace("\xa0", " ")
+
+                            course_code_pattern = r'([A-Z]{3} \d{4}[A-Z]?)'
+                            course_codes = re.findall(course_code_pattern, course_table_text)
+
+                            course_code_lab_edge_case_pattern = r'([A-Z]{3}) \d{4}& (\d{4}[A-Z]?)'
+                            lab_pattern = re.compile(course_code_lab_edge_case_pattern)
+                            if lab_pattern.search(course_table_text):
+                                lab = re.sub(course_code_lab_edge_case_pattern, r'\1 \2', course_table_text)
+                                course_codes.append(lab)
+
+                            courses += course_codes
+                self.courses = courses
+            except Exception as e:
+                print(e)
+                print("\t this error occurred when trying to get courses for " + self.name)
+        
         else:
             print(f"{self.name} does not have a valid program type.")
 
     def populate_info(self):
-        """Scrapes degree type (ba, bs, etc) & college"""
+        """Scrapes college"""
         if not self.soup:
             self.set_soup()
         
-        pass
+        about_div = self.soup.find("div", id="about-major")
+        if about_div:
+            text = about_div.text
+            college_regex = re.compile(r'College: (.*)')
+            college = college_regex.search(text)
+            if college:
+                self.college = college.group(1)
+        
+        
     
 
         
@@ -265,8 +297,8 @@ def create_all_programs_csv():
 
 
 # next step: work on parser for prereqs - tree class (V)
-# now: scrape model semester plan@
-# work on making a log for the scraper (so we know it works)
+# now: scrape model semester plan@ (yuu)
+# work on making a log for the scraper (so we know it works) (sorta)
 # hanle corequisites! - maybe also get attributes (like the gen eds, etc)
 # programs should be JSON, courses maybe jsons
 
@@ -290,15 +322,27 @@ def create_all_course_csv():
 
 
 # stats = Program("Statistics BS", "/UGRD/colleges-schools/UGLAS/STA_BA_BS/STA_BS/", "major")
-# stats.populate_prereqs()
+# stats.populate_courses()
 
 # cs = Program("Computer Science", "/UGRD/colleges-schools/UGENG/CPS_BSCS/", "major")
-# cs.populate_prereqs()
+# cs.populate_courses()
 
 # animals = Program("Anial Sciences", "/UGRD/colleges-schools/UGAGL/ANS_BS/ANS_BS01/", "major")
-# animals.populate_prereqs()
+# animals.populate_courses()
 # print(animals.courses)
 
 # apk = Program("APK", "/UGRD/colleges-schools/UGHHU/APK_BSAP/", "major")
-# apk.populate_prereqs()
 # print(apk.courses)
+
+# statmin = Program("Statistics", "/UGRD/colleges-schools/UGLAS/STA_UMN/", "minor")
+# statmin.populate_info()
+# statmin.print()
+#statmin.populate_courses()
+#print(statmin.courses)
+
+# cert = Program("Geological sciences", "/UGRD/colleges-schools/UGLAS/LAS_UCT18/", "certificate")
+# cert.populate_info()
+# cert.print()
+#cert.populate_courses()
+#print(cert.courses)
+
