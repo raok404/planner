@@ -9,8 +9,9 @@ class Course:
     def __init__(self, name_str, code_str):
         self.name = name_str
         self.code = code_str
-        self.prereqs = []
-        self.coreqs = []
+        self.prereqs_string = ""
+        self.coreqs_string = ""
+        self.attributes = ""
 
     def get_name(self):
         return self.name
@@ -34,27 +35,22 @@ class Program:
         self.degree:str = None
         self.url:str = self.base_url + url_str
         self.courses:list = []
-        self.electives:list = []
+        self.serialized_courses:str = ""
         self.type:str = type_str # "major" "minor" "certificate"
         self.soup:BeautifulSoup = None
+
+        self.populate_courses()
+        self.populate_info()
+        self.set_serialized_courses()
     
     def print(self):
-        print(f"{self.name} {self.type} in {self.college}, url: {self.url}")
-
-    def set_program_info(self):
-        """Initializes other """
-        if not self.soup:
-            return False
-        about_text = self.soup.find("div", id="about-major").ul.get_text()
-
-        self.college = re.search(r'College: (.*?)\n', about_text).group(1)
-        self.degree = re.search(r'Degree: (.*?)\n', about_text).group(1)
+        print(f"{self.name} {self.type} in {self.college}, url: {self.url}, degree: {self.degree}, courses: {self.courses}")
     
     def append_to_csv(self, csv_file_path):
         with open(csv_file_path, mode="a", encoding="utf-8", newline="") as csvfile:
             try:
                 writer = csv.writer(csvfile)
-                writer.writerow([self.name, self.type, self.url])
+                writer.writerow([self.name, self.type, self.degree, self.college, self.url, self.serialized_courses])
             except Exception as e:
                 print("An error occurred while writing " + self.url)
     
@@ -118,24 +114,41 @@ class Program:
             except Exception as e:
                 print(e)
                 print("\t this error occurred when trying to get courses for " + self.name)
+
+                with open("program_log.txt", "a") as file:
+                    file.write(f"\tException {e} occurred when scraping courses from " + self.name + " " + self.url + "\n")
         
         else:
             print(f"{self.name} does not have a valid program type.")
 
     def populate_info(self):
-        """Scrapes college"""
-        if not self.soup:
-            self.set_soup()
-        
-        about_div = self.soup.find("div", id="about-major")
-        if about_div:
-            text = about_div.text
-            college_regex = re.compile(r'College: (.*)')
-            college = college_regex.search(text)
-            if college:
-                self.college = college.group(1)
-        
-        
+        """Scrapes college, title, and degree type (if it's a major)"""
+        try:
+            if not self.soup:
+                self.set_soup()
+            
+            about_div = self.soup.find("div", id="about-major")
+            if about_div:
+                text = about_div.find("li").text
+                college_regex = re.compile(r'College: (.*)')
+                college = college_regex.search(text)
+                if college:
+                    self.college = college.group(1)
+
+                if "major" in self.type:
+                    second_li = about_div.find("li").next_sibling.next_sibling
+                    degree_regex = re.compile(r'Degree(?:s*): (.*)')
+                    degree = degree_regex.search(second_li.get_text())
+                    if degree:
+                        self.degree = degree.group(1)
+        except Exception as e:
+            print(f"Error: {e} occurred while scraping info from {self.name}")
+            with open("program_log.txt", "a") as file:
+                    file.write(f"\tException {e} occurred when scraping info from " + self.url + "\n")
+    
+    def set_serialized_courses(self):
+        for course in self.courses:
+            self.serialized_courses += course + ";"
     
 
         
@@ -172,7 +185,7 @@ class ProgramsWebsite:
 
         if (name and program_type and url):
             potential_program_soup = Crawler.get_page("https://catalog.ufl.edu" + url)
-            urls = ProgramsWebsite.scrape_program_url(url, potential_program_soup)
+            urls = ProgramsWebsite.scrape_program_url(program_type, url, potential_program_soup)
             for program_url in urls:
                 program = Program(name, program_url, program_type)
                 program.append_to_csv(csv_file)
@@ -181,7 +194,7 @@ class ProgramsWebsite:
                 
                 
     
-    def is_program_url(url, soup=None)->bool:
+    def is_program_url(program_type, url, soup=None)->bool:
         """Checks if the url (a relative url from 'catalog.ufl.edu') links to a page containing a model semester plan.
         Can pass in a BeautifulSoup of that url to prevent rescraping"""
         if not soup:
@@ -189,22 +202,24 @@ class ProgramsWebsite:
         try:
             if soup.find("div", id="modelsemesterplantextcontainer"):
                 return True
-            elif soup.find("table", class_="sc_courselist"):
+            elif "major" not in program_type and soup.find("table", class_="sc_courselist"):
                 return True
             else:
                 return False 
         except Exception as e:
             print("Exception occurred when checking " + url)
+            with open("program_log.txt", "a") as file:
+                    file.write(f"\tException {e} occurred when checking if " + url + " is a program\n")
             return False
         
-    def scrape_program_url(url, soup=None)->list:
+    def scrape_program_url(program_type, url, soup=None)->list:
         """If the url is a program url, returns a list of that url.
         If not, searches for program urls on that page and returns a list of any program urls. List may be empty.
         Can pass in a BeautifulSoup to avoid rescraping"""
         program_urls = []
         if not soup:
             soup = Crawler.get_page("https://catalog.ufl.edu" + url)
-        if ProgramsWebsite.is_program_url(url, soup):
+        if ProgramsWebsite.is_program_url(program_type, url, soup):
             program_urls.append(url)
         else:
             try:
@@ -212,14 +227,15 @@ class ProgramsWebsite:
                 if major_div:
                     links = major_div.ul.find_all("a", href=True)
                     for i in range(len(links)):
-                        if i == 0:
-                            continue
                         link = links[i]["href"]
                         next_soup = Crawler.get_page("https://catalog.ufl.edu" + link)
-                        if "/UGRD/" in link and ProgramsWebsite.is_program_url(link, next_soup):
+                        if "/UGRD/" in link and ProgramsWebsite.is_program_url(program_type, link, next_soup):
                             program_urls.append(link)
             except Exception as e:
-                print("Exception occurred when scraping for program urls on " + url)
+                print(f"Exception {e} occurred when scraping for program urls on " + url)
+
+                with open("program_log.txt", "a") as file:
+                    file.write(f"\tException {e} occurred when scraping for program urls on " + url + "\n")
         return program_urls
 
 
@@ -259,17 +275,27 @@ class CatalogWebsite:
             
             extras = course.find_all("p", class_="courseblockextra")
             prereq = ""
+            coreq = ""
+            attr = ""
             for extra in extras:
                 bold_text = extra.find("strong")
                 if bold_text and "Prereq" in bold_text.get_text():
                     prereq = extra.get_text()[14:].strip('"').strip().strip('"')
                     prereq = prereq.replace("\xa0", " ")
                     prereq = prereq.replace(",", ";")
+                if bold_text and "Coreq" in bold_text.get_text():
+                    coreq = extra.get_text()[13:].strip('"').strip().strip('"')
+                    coreq = coreq.replace("\xa0", " ")
+                    coreq = coreq.replace(",", ";")
+                if bold_text and "Attrib" in bold_text.get_text():
+                    attr = extra.get_text()[12:].strip('"').strip().strip('"')
+                    attr = attr.replace("\xa0", " ")
+                    attr = attr.replace(",", ";")
 
             with open(file_name, "a", newline="", encoding="utf-8") as csvfile:
                 try:
                     writer = csv.writer(csvfile)
-                    writer.writerow([code, name, credits, prereq])
+                    writer.writerow([code, name, credits, prereq, coreq, attr])
                     count += 1
                 except Exception as e:
                     print("Error was found while saving " + title)
@@ -289,18 +315,32 @@ class CatalogWebsite:
             print("Error when saving course log.")
     
 def create_all_programs_csv():
+    count = 0
+    with open("program_log.txt", "a") as file:
+        file.write("-------------\n")
+        file.write(f"Writing programs on {date.today()}\n")
+
+    with open("programs.csv", "w") as file:
+        # clear file
+        pass
 
     program_divs = ProgramsWebsite.get_program_divs()
     for program_div in program_divs:
         ProgramsWebsite.write_programs(program_div, "programs.csv")
+        count += 1
         sleep(1)
+    
+    with open("program_log.txt", "a") as file:
+        file.write(f"Wrote {count} programs on {date.today()}\n")
 
 
 # next step: work on parser for prereqs - tree class (V)
-# now: scrape model semester plan@ (yuu)
-# work on making a log for the scraper (so we know it works) (sorta)
-# hanle corequisites! - maybe also get attributes (like the gen eds, etc)
-# programs should be JSON, courses maybe jsons
+# now: scrape model semester plan (V)
+# work on making a log for the scraper (so we know it works) (V)
+# hanle corequisites! - maybe also get attributes (like the gen eds, etc) (V)
+
+# how to clean prereq coreq strings?
+# [] turn to (), ; as and, strip .,
 
 # reach: graph stuff: visualizing prereq tree, suggesting next course
 
@@ -311,6 +351,7 @@ def create_all_course_csv():
 
     try:
         with open("course_log.txt", "a", encoding="utf-8") as file:
+            file.write("-------\n")
             file.write(f"Writing courses on {date.today()}\n")
     except Exception as e:
         print("An error occurred.")
@@ -319,30 +360,3 @@ def create_all_course_csv():
         print("Getting courses from " + link)
         CatalogWebsite.write_courses_csv(link, "courses.csv")
         sleep(2)
-
-
-# stats = Program("Statistics BS", "/UGRD/colleges-schools/UGLAS/STA_BA_BS/STA_BS/", "major")
-# stats.populate_courses()
-
-# cs = Program("Computer Science", "/UGRD/colleges-schools/UGENG/CPS_BSCS/", "major")
-# cs.populate_courses()
-
-# animals = Program("Anial Sciences", "/UGRD/colleges-schools/UGAGL/ANS_BS/ANS_BS01/", "major")
-# animals.populate_courses()
-# print(animals.courses)
-
-# apk = Program("APK", "/UGRD/colleges-schools/UGHHU/APK_BSAP/", "major")
-# print(apk.courses)
-
-# statmin = Program("Statistics", "/UGRD/colleges-schools/UGLAS/STA_UMN/", "minor")
-# statmin.populate_info()
-# statmin.print()
-#statmin.populate_courses()
-#print(statmin.courses)
-
-# cert = Program("Geological sciences", "/UGRD/colleges-schools/UGLAS/LAS_UCT18/", "certificate")
-# cert.populate_info()
-# cert.print()
-#cert.populate_courses()
-#print(cert.courses)
-
