@@ -41,14 +41,24 @@ class Node:
             print("\t" * tab_count + self.value)
 
 class Normalizer:
-    def normalize(string:str):
+    def normalize(string)->str:
+        if not string:
+            return string
+        
+        if not contains_course_code(string):
+            return "OTHER"
+        
         result = string.upper()
         result = result.strip()
         result = result.strip("\"")
         result = result.strip(".")
-        result = result.replace(", AND", "AND")
-        result = result.replace(",", "AND")
-        result = result.replace("&", "AND")
+        result = result.replace(",", " AND ")
+        result = result.replace(";", " AND ")
+        result = result.replace("&", " AND ")
+        result = result.replace("/", " AND ")
+        result = result.replace("  ", " ")
+        result = result.replace("[", "(")
+        result = result.replace("]", ")")
 
         # make course codes into one block, like COP3503C (no space between)
         course_code_pattern = r'([A-Z]{3}) (\d{4}[A-Z]?)'
@@ -60,10 +70,26 @@ class Normalizer:
         result = re.sub(left_par_pattern, r'( ', result)
         result = re.sub(right_par_pattern, r' )', result)
 
+        # handling non-course conditions
+        tokens = re.split(r' AND | OR |[A-Z]{3}\d{4}[A-Z]?|\(|\)', result)
+        for token in tokens:
+            if token.strip():
+                token = token.strip(" ")
+                result = result.replace(token, "OTHER")
+
         return result
-    
-    def get_tokens(string:str):
-        return Normalizer.normalize(string).split()
+
+    def clean_normalized_string(string)->list:
+        '''Takes in normalized string and returns a cleaned list of tokens'''
+        result:list = string.split()
+        non_course_other = ("OR", "AND", "(", ")")
+        for i in range(len(result) - 1, 0, -1):
+            if result[i - 1] not in non_course_other and result[i] not in non_course_other:
+                result.insert(i, "AND")
+        return result
+
+    def get_tokens(string):
+        return Normalizer.clean_normalized_string(Normalizer.normalize(string))
         
 def contains_course_code(string:str) -> bool :
         course_code_pattern = r'((\D{3}) (\d{4}\S?))'
