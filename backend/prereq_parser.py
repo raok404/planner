@@ -19,11 +19,15 @@ class Node:
             return self.value in courses_taken
         elif self.type == "AND":
             for child in self.children:
+                if child.value == "OTHER":
+                    return True
                 if not child.evaluate(courses_taken):
                     return False
             return True
         elif self.type == "OR":
             for child in self.children:
+                if child.value == "OTHER":
+                    return False
                 if child.evaluate(courses_taken):
                     return True
             return False

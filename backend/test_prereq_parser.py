@@ -70,6 +70,9 @@ class TestParser(unittest.TestCase):
         inputs += ["ECO 2013 and (ECO 2023C or ECO 1012)", "(BSC 2010 or BSC 2011)"]
         inputs += ["ECO 2013 or ((ECO 1012 or PHY2045) and EGL2034)"]
         inputs += ["ECO 2013 or (ECO 1012 and PHY2045) or (EGL2034 and MAC 2311)"]
+        inputs += ["instructor permission"]
+        inputs += ["PHI 2010, 3LS or 4LS major"]
+        inputs += ["PSY 2012 & CLP 3144 & STA 2023 all with a minimum grade of C."]
 
         for i in range(len(inputs)):
             with self.subTest(i = i):
@@ -118,6 +121,23 @@ class TestNodeEvaluate(unittest.TestCase):
         input1 = ["ECO 2013 or (COP 3503C and COT3100)", "ECO 2013 or (COP 3503C and COT3100)", "ECO 2013 or (COP 3503C and COT3100)"]
         input2 = ["ECO2013 COP3503C", "COP2345", "COP3503C COT3100"]
         outputs = [True, False, True]
+        for i in range(len(input1)):
+            with self.subTest(i = i):
+                tokens = Normalizer.get_tokens(input1[i])
+                parse = RecursiveDescentParser(tokens)
+                node = parse.get_node()
+                node.print()
+                self.assertEqual(outputs[i], node.evaluate(input2[i]))
+    
+    def test_evaluate_other(self):
+        input1 = ["instructor permission",
+                  "instructor permission",
+                  "PHI 2010, 3LS or 4LS major",
+                  "PHI 2010, 3LS or 4LS major",
+                  "PSY 2012 & CLP 3144 & STA 2023 all with a minimum grade of C.",
+                  "PSY 2012 & CLP 3144 & STA 2023 all with a minimum grade of C."]
+        input2 = ["", "PHY2040", "PHI2010", "ENC2100", "PSY2012 CLP3144 STA2023", "PSY2012"]
+        outputs = [False, False, True, False, True, False]
         for i in range(len(input1)):
             with self.subTest(i = i):
                 tokens = Normalizer.get_tokens(input1[i])
