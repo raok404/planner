@@ -92,6 +92,9 @@ class Normalizer:
                 result.insert(i, "AND")
         return result
 
+    def clean_normalize(string)->str:
+        return " ".join(Normalizer.get_tokens(string))
+
     def get_tokens(string):
         return Normalizer.clean_normalized_string(Normalizer.normalize(string))
         
@@ -100,7 +103,7 @@ def contains_course_code(string:str) -> bool :
         regex = re.compile(course_code_pattern)
         if regex.search(string):
             matches = re.findall(course_code_pattern, string=string)
-            print(matches)
+
             return True
         else:
             return False

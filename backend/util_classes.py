@@ -4,6 +4,7 @@ import re
 import csv
 from time import sleep
 from datetime import date
+from prereq_parser import Normalizer
 
 class Course:
     def __init__(self, name_str, code_str):
@@ -295,7 +296,7 @@ class CatalogWebsite:
             with open(file_name, "a", newline="", encoding="utf-8") as csvfile:
                 try:
                     writer = csv.writer(csvfile)
-                    writer.writerow([code, name, credits, prereq, coreq, attr])
+                    writer.writerow([code, name, credits, prereq, Normalizer.clean_normalize(prereq), coreq, Normalizer.clean_normalize(coreq), attr])
                     count += 1
                 except Exception as e:
                     print("Error was found while saving " + title)
@@ -344,6 +345,10 @@ def create_all_programs_csv():
 
 # reach: graph stuff: visualizing prereq tree, suggesting next course
 
+# test the prereq string thing on all the courses !
+# then once all that works, work on backend - how to store the courses and programs in database?
+# make the models, research postgres/other deployable db how to connect to django
+
 
 
 def create_all_course_csv():
@@ -353,6 +358,9 @@ def create_all_course_csv():
         with open("course_log.txt", "a", encoding="utf-8") as file:
             file.write("-------\n")
             file.write(f"Writing courses on {date.today()}\n")
+        with open("courses.csv", "w") as file:
+            # clear file
+            pass
     except Exception as e:
         print("An error occurred.")
         
