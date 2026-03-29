@@ -270,6 +270,7 @@ class CatalogWebsite:
             title = title.replace("\xa0", " ")
             second_space_index = title.find(" ", 4)
             code = title[0:second_space_index]
+            code = code[0:3] + code[4:]
             name = title[second_space_index + 1:].strip('"')
             credits_text = course.find("span", class_="credits").get_text()
             credits = re.search(r'(.*?) Credit', credits_text).group(1)
