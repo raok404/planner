@@ -60,6 +60,7 @@ class Normalizer:
         result = result.replace(";", " AND ")
         result = result.replace("&", " AND ")
         result = result.replace("/", " AND ")
+        result = result.replace("AND A ", "AND ")
         result = result.replace("  ", " ")
         result = result.replace("[", "(")
         result = result.replace("]", ")")

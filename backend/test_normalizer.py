@@ -58,6 +58,11 @@ class TestGetTokens(unittest.TestCase):
         for i in range(len(inputs)):
             with self.subTest(i = i):
                 self.assertEqual(outputs[i], Normalizer.get_tokens(inputs[i]))
+    
+    def test_edge_case(self):
+        input = "(ART 2353C or ART 2305C or ART 2374C or ART 2330C) and a (BFA Art or BA Art or BFA Graphic Design major) and must have passed sophomore portfolio review."
+        output = ["(", "ART2353C", "OR", "ART2305C", "OR", "ART2374C", "OR", "ART2330C", ")", "AND", "(", "OTHER", "OR", "OTHER", "OR", "OTHER", ")", "AND", "OTHER"]
+        self.assertEqual(output, Normalizer.get_tokens(input))
 
 if __name__ == '__main__':
     unittest.main()
