@@ -45,69 +45,220 @@ class Node:
             print("\t" * tab_count + self.value)
 
 class Normalizer:
-    def normalize(string)->str:
-        if not string:
-            return string
-        
-        if not contains_course_code(string):
-            return "OTHER"
-        
-        result = string.upper()
-        result = result.strip()
-        result = result.strip("\"")
-        result = result.strip(".")
-        result = result.replace(",", " AND ")
-        result = result.replace(";", " AND ")
-        result = result.replace("&", " AND ")
-        result = result.replace("/", " AND ")
-        result = result.replace("AND A ", "AND ")
-        result = result.replace("  ", " ")
-        result = result.replace("[", "(")
-        result = result.replace("]", ")")
+    def contains_course_code(string:str) -> bool :
+            course_code_pattern = r'(([A-Z]{3}) (\d{4}[A-Z]?))'
+            course_code_pattern_no_space = r'[A-Z]{3}\d{4}[A-Z]?'
+            regex = re.compile(course_code_pattern)
+            regex_no_space = re.compile(course_code_pattern_no_space)
+            if regex.search(string) or regex_no_space.search(string):
+                matches = re.findall(course_code_pattern, string=string)
 
-        # make course codes into one block, like COP3503C (no space between)
-        course_code_pattern = r'([A-Z]{3}) (\d{4}[A-Z]?)'
-        result = re.sub(course_code_pattern, r'\1\2', result)
+                return True
+            else:
+                return False
 
-        # add a space before / after parenthesis
-        left_par_pattern = r'(\()'
-        right_par_pattern = r'(\))'
-        result = re.sub(left_par_pattern, r'( ', result)
-        result = re.sub(right_par_pattern, r' )', result)
-
-        # handling non-course conditions
-        tokens = re.split(r' AND | OR |[A-Z]{3}\d{4}[A-Z]?|\(|\)', result)
-        for token in tokens:
-            if token.strip():
-                token = token.strip(" ")
-                result = result.replace(token, "OTHER")
-
-        return result
-
-    def clean_normalized_string(string)->list:
-        '''Takes in normalized string and returns a cleaned list of tokens'''
-        result:list = string.split()
-        non_course_other = ("OR", "AND", "(", ")")
-        for i in range(len(result) - 1, 0, -1):
-            if result[i - 1] not in non_course_other and result[i] not in non_course_other:
-                result.insert(i, "AND")
-        return result
-
-    def clean_normalize(string)->str:
-        return " ".join(Normalizer.get_tokens(string))
-
-    def get_tokens(string):
-        return Normalizer.clean_normalized_string(Normalizer.normalize(string))
-        
-def contains_course_code(string:str) -> bool :
-        course_code_pattern = r'((\D{3}) (\d{4}\S?))'
+    def is_course_code(string:str) -> bool :
+        course_code_pattern = r'^[A-Z]{3}\d{4}[A-Z]?$'
         regex = re.compile(course_code_pattern)
         if regex.search(string):
-            matches = re.findall(course_code_pattern, string=string)
-
             return True
         else:
             return False
+            
+    def beginning_course_code(string:str) -> str :
+        '''If the string begins with a course code, returns the course code. Otherwise, returns "".'''
+        
+        course_code_pattern = r'^[A-Z]{3}\d{4}[A-Z]?'
+        regex = re.compile(course_code_pattern)
+        match = regex.search(string)
+        if match:
+            return match.group(0)
+        else:
+            return ""
+
+    def begins_w_and(string:str) -> bool :
+        and_pattern = r'^AND\s'
+        regex = re.compile(and_pattern)
+        if regex.search(string):
+            return True
+        return False
+
+    def begins_w_or(string:str) -> bool :
+        or_pattern = r'^OR\s'
+        regex = re.compile(or_pattern)
+        if regex.search(string):
+            return True
+        return False
+
+    def prenormalize(string)->str:
+            if not string:
+                return string
+            
+            if not Normalizer.contains_course_code(string):
+                return "OTHER"
+
+            # make course codes into one block, like COP3503C (no space between)
+            string = string.upper()
+            course_code_pattern = r'([A-Z]{3}) (\d{4}[A-Z]?)'
+            result = re.sub(course_code_pattern, r'\1\2', string)
+            result = result.replace("[", "(")
+            result = result.replace("]", ")")
+            result = result.replace("&", "AND")
+            result = result.strip(".")
+            result = result.strip()
+
+            return result.upper()
+
+    def extract_tokens(string:str)->list:
+        # everything should become COURSECODE, AND, OR, or DELIM
+        tokens = []
+        index = 0
+        while index < len(string):
+            if string[index] == "(" or string[index] == ")":
+                tokens.append(string[index])
+                index += 1
+                continue
+            if string[index] == " ":
+                index += 1
+                continue
+            if string[index] == ";":
+                index += 1
+                tokens.append("DELIMITER")
+                continue
+
+            course = Normalizer.beginning_course_code(string[index:])
+            if course:
+                index += len(course)
+                tokens.append(course)
+                continue
+
+            if Normalizer.begins_w_and(string[index:]):
+                index += 3
+                tokens.append("AND")
+                continue
+
+            if Normalizer.begins_w_or(string[index:]):
+                index += 2
+                tokens.append("OR")
+                continue
+
+            if Normalizer.begins_w_and(string[index+1:]):
+                index += 4
+                continue
+            if Normalizer.begins_w_or(string[index+1:]):
+                index += 3
+                continue
+
+            if len(tokens) == 0:
+                tokens.append("OTHER")
+                index += 1
+                continue
+            if tokens[-1] == "OTHER":
+                index += 1
+                continue
+            else:
+                tokens.append("OTHER")
+                index += 1
+                continue
+        
+        return tokens
+
+    def resolve_delim(list:list, index=0):
+        tokens = []
+        while index < len(list):
+            if list[index] == "(":
+                tokens += "("
+                resolved = Normalizer.resolve_delim(list, index=index + 1)
+                index = resolved[1]
+                tokens += resolved[0]
+                tokens.append(")")
+                index += 1
+                continue
+            if list[index] == ")":
+                return (tokens, index)
+            if list[index] == "DELIMITER":
+                if index + 1 == len(list):
+                    return tokens
+                if list[index + 1] == "AND":
+                    index += 1
+                    continue
+                elif list[index + 1] == "OR":
+                    index += 1
+                    continue
+                j = index + 1
+                or_found = False
+                while (j < len(list) and list[j] != ")"):
+                    if list[j] == "OR":
+                        or_found = True
+                        break
+                    j += 1
+                if or_found:
+                    tokens.append("OR")
+                else:
+                    tokens.append("AND")
+                index += 1
+                continue
+
+            tokens.append(list[index])
+            index += 1
+                
+
+        return tokens
+
+    def make_parseable(list:list):
+        tokens = []
+
+        # fix spacing like COP2002 OTHER AND CDN3002
+        index = 0
+        while index < len(list):
+            if len(tokens) == 0:
+                tokens.append(list[index])
+                index += 1
+                continue
+            if list[index] == "OTHER":
+                if tokens[-1] == "OTHER" or Normalizer.is_course_code(tokens[-1]):
+                    tokens.append("AND")
+                    tokens.append(list[index])
+                    index += 1
+                    continue
+                else:
+                    tokens.append(list[index])
+                    index += 1
+                    continue
+            elif Normalizer.is_course_code(list[index]):
+                if tokens[-1] == "OTHER" or Normalizer.is_course_code(tokens[-1]):
+                    tokens.append("AND")
+                    tokens.append(list[index])
+                    index += 1
+                    continue
+                else:
+                    tokens.append(list[index])
+                    index += 1
+                    continue
+            elif list[index] == "(":
+                if tokens[-1] == "OTHER" or Normalizer.is_course_code(tokens[-1]):
+                    tokens.append("AND")
+                    tokens.append(list[index])
+                    index += 1
+                    continue
+                else:
+                    tokens.append(list[index])
+                    index += 1
+                    continue
+            else:
+                tokens.append(list[index])
+                index += 1
+                continue
+        
+        return tokens
+
+
+    def get_parser_input(string:str) -> list :
+        return Normalizer.make_parseable(Normalizer.resolve_delim(Normalizer.extract_tokens(Normalizer.prenormalize(string))))
+
+    def get_parseable_string(string: str) -> str :
+        return " ".join(Normalizer.get_parser_input(string))
+
 
 class LeftToRightParser:
     def __init__(self, token_list):
