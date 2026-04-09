@@ -44,8 +44,28 @@ class Node:
         else:
             print("\t" * tab_count + self.value)
 
-class Normalizer:
-    def contains_course_code(string:str) -> bool :
+class PrereqString:
+    def __init__(self, prereq_str:str):
+        self.uncleaned_str = prereq_str
+        self.prereq_tokens = self.get_parser_input(prereq_str)
+        self.prereq_str = self.get_parseable_string(prereq_str)
+        self.resolve_index = 0
+
+    def check_valid_parenthesis(self, string:str) -> bool : 
+        if string.count(")") != string.count("("):
+            return False
+        return True
+    
+    def fix_parenthesis(self, string:str) -> str :
+        if string.count(")") < string.count("("):
+            diff = string.count("(") - string.count(")")
+            return string + diff * ")"
+        elif string.count("(") < string.count(")"):
+            diff = string.count(")") - string.count("(")
+            return diff * "(" + string
+        return string
+
+    def contains_course_code(self, string:str) -> bool :
             course_code_pattern = r'(([A-Z]{3}) (\d{4}[A-Z]?))'
             course_code_pattern_no_space = r'[A-Z]{3}\d{4}[A-Z]?'
             regex = re.compile(course_code_pattern)
@@ -57,7 +77,7 @@ class Normalizer:
             else:
                 return False
 
-    def is_course_code(string:str) -> bool :
+    def is_course_code(self, string:str) -> bool :
         course_code_pattern = r'^[A-Z]{3}\d{4}[A-Z]?$'
         regex = re.compile(course_code_pattern)
         if regex.search(string):
@@ -65,7 +85,7 @@ class Normalizer:
         else:
             return False
             
-    def beginning_course_code(string:str) -> str :
+    def beginning_course_code(self, string:str) -> str :
         '''If the string begins with a course code, returns the course code. Otherwise, returns "".'''
         
         course_code_pattern = r'^[A-Z]{3}\d{4}[A-Z]?'
@@ -76,40 +96,46 @@ class Normalizer:
         else:
             return ""
 
-    def begins_w_and(string:str) -> bool :
+    def begins_w_and(self, string:str) -> bool :
         and_pattern = r'^AND\s'
         regex = re.compile(and_pattern)
         if regex.search(string):
             return True
         return False
 
-    def begins_w_or(string:str) -> bool :
+    def begins_w_or(self, string:str) -> bool :
         or_pattern = r'^OR\s'
         regex = re.compile(or_pattern)
         if regex.search(string):
             return True
         return False
 
-    def prenormalize(string)->str:
+    def prenormalize(self, string)->str:
             if not string:
                 return string
             
-            if not Normalizer.contains_course_code(string):
+            if not self.contains_course_code(string):
                 return "OTHER"
 
             # make course codes into one block, like COP3503C (no space between)
             string = string.upper()
+            course_plus_l_pattern = r'([A-Z]{3}) (\d{4})\+L'
+            result = re.sub(course_plus_l_pattern, r'\1\2 AND \1\2L', string)
             course_code_pattern = r'([A-Z]{3}) (\d{4}[A-Z]?)'
-            result = re.sub(course_code_pattern, r'\1\2', string)
+            result = re.sub(course_code_pattern, r'\1\2', result)
             result = result.replace("[", "(")
             result = result.replace("]", ")")
             result = result.replace("&", "AND")
+            result = result.replace("+", " AND ")
             result = result.strip(".")
             result = result.strip()
 
+            if not self.check_valid_parenthesis(result):
+                result = self.fix_parenthesis(result)
+
             return result.upper()
 
-    def extract_tokens(string:str)->list:
+    def extract_tokens(self, string:str)->list:
         # everything should become COURSECODE, AND, OR, or DELIM
         tokens = []
         index = 0
@@ -126,26 +152,26 @@ class Normalizer:
                 tokens.append("DELIMITER")
                 continue
 
-            course = Normalizer.beginning_course_code(string[index:])
+            course = self.beginning_course_code(string[index:])
             if course:
                 index += len(course)
                 tokens.append(course)
                 continue
 
-            if Normalizer.begins_w_and(string[index:]):
+            if self.begins_w_and(string[index:]):
                 index += 3
                 tokens.append("AND")
                 continue
 
-            if Normalizer.begins_w_or(string[index:]):
+            if self.begins_w_or(string[index:]):
                 index += 2
                 tokens.append("OR")
                 continue
 
-            if Normalizer.begins_w_and(string[index+1:]):
+            if self.begins_w_and(string[index+1:]):
                 index += 4
                 continue
-            if Normalizer.begins_w_or(string[index+1:]):
+            if self.begins_w_or(string[index+1:]):
                 index += 3
                 continue
 
@@ -163,32 +189,35 @@ class Normalizer:
         
         return tokens
 
-    def resolve_delim(list:list, index=0):
+    def resolve_delim(self, token_list:list) -> list:
+        if "DELIMITER" not in token_list:
+            self.resolve_index += len(token_list)
+            return token_list
         tokens = []
-        while index < len(list):
-            if list[index] == "(":
+        while self.resolve_index < len(token_list):
+            if token_list[self.resolve_index] == "(":
                 tokens += "("
-                resolved = Normalizer.resolve_delim(list, index=index + 1)
-                index = resolved[1]
-                tokens += resolved[0]
+                self.resolve_index += 1
+                resolved = self.resolve_delim(token_list)
+                tokens += resolved
                 tokens.append(")")
-                index += 1
+                self.resolve_index += 1
                 continue
-            if list[index] == ")":
-                return (tokens, index)
-            if list[index] == "DELIMITER":
-                if index + 1 == len(list):
+            if token_list[self.resolve_index] == ")":
+                return (tokens)
+            if token_list[self.resolve_index] == "DELIMITER":
+                if self.resolve_index + 1 == len(token_list):
                     return tokens
-                if list[index + 1] == "AND":
-                    index += 1
+                if token_list[self.resolve_index + 1] == "AND":
+                    self.resolve_index += 1
                     continue
-                elif list[index + 1] == "OR":
-                    index += 1
+                elif token_list[self.resolve_index + 1] == "OR":
+                    self.resolve_index += 1
                     continue
-                j = index + 1
+                j = self.resolve_index + 1
                 or_found = False
-                while (j < len(list) and list[j] != ")"):
-                    if list[j] == "OR":
+                while (j < len(token_list) and token_list[j] != ")"):
+                    if token_list[j] == "OR":
                         or_found = True
                         break
                     j += 1
@@ -196,16 +225,19 @@ class Normalizer:
                     tokens.append("OR")
                 else:
                     tokens.append("AND")
-                index += 1
+                self.resolve_index += 1
                 continue
-
-            tokens.append(list[index])
-            index += 1
+            tokens.append(token_list[self.resolve_index])
+            self.resolve_index += 1
                 
 
         return tokens
 
-    def make_parseable(list:list):
+    def get_resolved_delim(self, token_list:list) -> list:
+        self.resolve_index = 0
+        return self.resolve_delim(token_list)
+
+    def make_parseable(self, list:list):
         tokens = []
 
         # fix spacing like COP2002 OTHER AND CDN3002
@@ -216,7 +248,7 @@ class Normalizer:
                 index += 1
                 continue
             if list[index] == "OTHER":
-                if tokens[-1] == "OTHER" or Normalizer.is_course_code(tokens[-1]):
+                if tokens[-1] == "OTHER" or self.is_course_code(tokens[-1]) or tokens[-1] == ")":
                     tokens.append("AND")
                     tokens.append(list[index])
                     index += 1
@@ -225,8 +257,8 @@ class Normalizer:
                     tokens.append(list[index])
                     index += 1
                     continue
-            elif Normalizer.is_course_code(list[index]):
-                if tokens[-1] == "OTHER" or Normalizer.is_course_code(tokens[-1]):
+            elif self.is_course_code(list[index]):
+                if tokens[-1] == "OTHER" or self.is_course_code(tokens[-1]):
                     tokens.append("AND")
                     tokens.append(list[index])
                     index += 1
@@ -236,7 +268,7 @@ class Normalizer:
                     index += 1
                     continue
             elif list[index] == "(":
-                if tokens[-1] == "OTHER" or Normalizer.is_course_code(tokens[-1]):
+                if tokens[-1] == "OTHER" or self.is_course_code(tokens[-1]):
                     tokens.append("AND")
                     tokens.append(list[index])
                     index += 1
@@ -253,12 +285,20 @@ class Normalizer:
         return tokens
 
 
-    def get_parser_input(string:str) -> list :
-        return Normalizer.make_parseable(Normalizer.resolve_delim(Normalizer.extract_tokens(Normalizer.prenormalize(string))))
+    def get_parser_input(self, string:str) -> list :
+        return self.make_parseable(self.get_resolved_delim(self.extract_tokens(self.prenormalize(string))))
 
-    def get_parseable_string(string: str) -> str :
-        return " ".join(Normalizer.get_parser_input(string))
+    def get_parseable_string(self, string: str) -> str :
+        return " ".join(self.get_parser_input(string))
 
+class Normalizer:
+    def get_parseable_string(string: str) -> str:
+        obj = PrereqString(string)
+        return obj.prereq_str
+    
+    def get_parser_input(string: str) -> list :
+        obj = PrereqString(string)
+        return obj.prereq_tokens
 
 class LeftToRightParser:
     def __init__(self, token_list):

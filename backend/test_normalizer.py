@@ -64,5 +64,25 @@ class TestGetTokens(unittest.TestCase):
         output = ["(", "ART2353C", "OR", "ART2305C", "OR", "ART2374C", "OR", "ART2330C", ")", "AND", "OTHER", "AND", "(", "OTHER", "OR", "OTHER", "OR", "OTHER", ")", "AND", "OTHER"]
         self.assertEqual(output, Normalizer.get_parser_input(input))
 
+    def test_missing_or_and(self):
+        input = "PHY 2948;(ENC 1011 ABC 2311) all with a grade of C or higher"
+        output = ["PHY2948", "AND", "(", "ENC1011", "AND", "ABC2311", ")", "AND", "OTHER", "OR", "OTHER"]
+        self.assertEqual(output, Normalizer.get_parser_input(input))
+
+    def test_and_or_part_of_word(self):
+        input = "MUL 2010 or experience playing in a band of organs"
+        output = ["MUL2010", "OR", "OTHER"]
+        self.assertEqual(output, Normalizer.get_parser_input(input))
+
+    def test_plus_as_and(self):
+        input = "[STA2023+PSY2012+PHC4101 + (Health Science or Public Health or Communication Sciences and Disorders)] OR [(STA2023 + PSY2012 + (Health Professions or Rehabilitation)]"
+        output = ["(", "STA2023", "AND", "PSY2012", "AND", "PHC4101", "AND", "(", "OTHER", "OR", "OTHER", "OR", "OTHER", "AND", "OTHER", ")", ")", "OR", "(", "(", "STA2023", "AND", "PSY2012", "AND", "(", "OTHER", "OR", "OTHER", ")", ")", ")"]
+        self.assertEqual(output, Normalizer.get_parser_input(input))
+
+    def test_plus_l(self):
+        input = "PHY 2048+L or BSC 2058+L"
+        output = ["PHY2048", "AND", "PHY2048L", "OR", "BSC2058", "AND", "BSC2058L"]
+        self.assertEqual(output, Normalizer.get_parser_input(input))
+
 if __name__ == '__main__':
     unittest.main()
