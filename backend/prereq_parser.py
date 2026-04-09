@@ -56,6 +56,17 @@ class Node:
     
     def get_json(self):
         return json.dumps(self.get_dict_repr())
+    
+    @classmethod
+    def get_root_from_json(cls, tree: dict):
+        if tree.get("type") == "OTHER" or tree.get("type") == "COURSE":
+            return cls(tree["type"], tree["value"])
+        
+        root = cls(tree["type"])
+        for child in tree["children"]:
+            root.add_child(cls.get_root_from_json(child))
+
+        return root
 
 class PrereqString:
     def __init__(self, prereq_str:str):
