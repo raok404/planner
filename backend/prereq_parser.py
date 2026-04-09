@@ -1,4 +1,5 @@
 import re
+import json
 
 class Node:
     """Node in the boolean expression tree.
@@ -6,27 +7,27 @@ class Node:
     self.value will equal the prereq course or requirement (None if type is AND or OR)
     self.children is a list of children. should be empty if node type is PREREQ
     """
-    def __init__(self, node_type, val=None):
-        self.type = node_type # "AND", "OR", "PREREQ"
-        self.value = val # if AND or OR type node, has no value
+    def __init__(self, node_type, val=""):
+        self.type = node_type # "AND", "OR", "COURSE", or "OTHER"
+        self.value = val # if AND or OR or OTHER type node, has no value
         self.children = []
     
     def add_child(self, new_node):
         self.children.append(new_node)
 
     def evaluate(self, courses_taken):
-        if self.type == "PREREQ":
+        if self.type == "COURSE":
             return self.value in courses_taken
         elif self.type == "AND":
             for child in self.children:
-                if child.value == "OTHER":
+                if child.type == "OTHER":
                     return True
                 if not child.evaluate(courses_taken):
                     return False
             return True
         elif self.type == "OR":
             for child in self.children:
-                if child.value == "OTHER":
+                if child.type == "OTHER":
                     return False
                 if child.evaluate(courses_taken):
                     return True
@@ -42,7 +43,19 @@ class Node:
                 child.print(tab_count = tab_count+1)
             print("\t" * tab_count + ")")
         else:
-            print("\t" * tab_count + self.value)
+            print("\t" * tab_count + self.value + "/" + self.type)
+
+    def get_dict_repr(self):
+        if self.children:
+            node_dict = {"type": self.type, "children": []}
+            for child in self.children:
+                node_dict["children"] += [child.get_dict_repr()]
+            return node_dict
+        else:
+            return {"type": self.type, "value": self.value}
+    
+    def get_json(self):
+        return json.dumps(self.get_dict_repr())
 
 class PrereqString:
     def __init__(self, prereq_str:str):
@@ -110,7 +123,7 @@ class PrereqString:
             return True
         return False
 
-    def prenormalize(self, string)->str:
+    def prenormalize(self, string) -> str:
             if not string:
                 return string
             
@@ -135,7 +148,7 @@ class PrereqString:
 
             return result.upper()
 
-    def extract_tokens(self, string:str)->list:
+    def extract_tokens(self, string:str) -> list:
         # everything should become COURSECODE, AND, OR, or DELIM
         tokens = []
         index = 0
@@ -475,7 +488,9 @@ class RecursiveDescentParser:
 
         else:
             self.next()
-            return Node("PREREQ", value)
+            if value == "OTHER":
+                return Node("OTHER")
+            return Node("COURSE", value)
         
     def print_tree(self):
         self.parse_expr().print()
