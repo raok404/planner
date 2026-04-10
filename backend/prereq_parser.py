@@ -35,6 +35,37 @@ class Node:
         else:
             print("Not a valid node")
             return False
+        
+    def collapse_other(self):
+        if not self.children:
+            return self
+        collapsed = Node(self.type)
+        if self.children:
+            other_child = False
+            for child in self.children:
+                if child.type == "OTHER":
+                    if other_child:
+                        continue
+                    collapsed.add_child(child)
+                    other_child = True
+                elif child.type == "COURSE":
+                    collapsed.add_child(child)
+                else:
+                    collapsed_child = child.collapse_other()
+                    if collapsed_child.type == "OTHER":
+                        if other_child:
+                            continue
+                        collapsed.add_child(collapsed_child)
+                        other_child = True
+                        continue
+                    collapsed.add_child(collapsed_child)
+            
+            if len(collapsed.children) == 1:
+                return collapsed.children[0]
+            
+
+        return collapsed
+
 
     def print(self, tab_count=0):
         if self.children:
@@ -90,8 +121,8 @@ class PrereqString:
         return string
 
     def contains_course_code(self, string:str) -> bool :
-            course_code_pattern = r'(([A-Z]{3}) (\d{4}[A-Z]?))'
-            course_code_pattern_no_space = r'[A-Z]{3}\d{4}[A-Z]?'
+            course_code_pattern = r'(([A-Z]{3}) ([\dX]{4}[A-Z]?))'
+            course_code_pattern_no_space = r'[A-Z]{3}[\dX]{4}[A-Z]?'
             regex = re.compile(course_code_pattern)
             regex_no_space = re.compile(course_code_pattern_no_space)
             if regex.search(string) or regex_no_space.search(string):
@@ -102,7 +133,7 @@ class PrereqString:
                 return False
 
     def is_course_code(self, string:str) -> bool :
-        course_code_pattern = r'^[A-Z]{3}\d{4}[A-Z]?$'
+        course_code_pattern = r'^[A-Z]{3}[\dX]{4}[A-Z]?$'
         regex = re.compile(course_code_pattern)
         if regex.search(string):
             return True
@@ -112,7 +143,7 @@ class PrereqString:
     def beginning_course_code(self, string:str) -> str :
         '''If the string begins with a course code, returns the course code. Otherwise, returns "".'''
         
-        course_code_pattern = r'^[A-Z]{3}\d{4}[A-Z]?'
+        course_code_pattern = r'^[A-Z]{3}[\dX]{4}[A-Z]?'
         regex = re.compile(course_code_pattern)
         match = regex.search(string)
         if match:
@@ -143,9 +174,9 @@ class PrereqString:
 
             # make course codes into one block, like COP3503C (no space between)
             string = string.upper()
-            course_plus_l_pattern = r'([A-Z]{3}) (\d{4})\+L'
+            course_plus_l_pattern = r'([A-Z]{3}) ([\dX]{4})\+L'
             result = re.sub(course_plus_l_pattern, r'\1\2 AND \1\2L', string)
-            course_code_pattern = r'([A-Z]{3}) (\d{4}[A-Z]?)'
+            course_code_pattern = r'([A-Z]{3}) ([\dX]{4}[A-Z]?)'
             result = re.sub(course_code_pattern, r'\1\2', result)
             result = result.replace("[", "(")
             result = result.replace("]", ")")
