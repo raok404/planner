@@ -1,0 +1,3 @@
+from util_classes import create_all_programs_csv
+
+create_all_programs_csv()
