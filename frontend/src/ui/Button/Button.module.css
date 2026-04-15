@@ -1,0 +1,19 @@
+button {
+    border: solid 1px var(--contrast);
+    background-color: var(--secondary);
+
+    color: var(--contrast);
+    font-family: "Anonymous Pro", monospace;
+    font-weight: 400;
+    font-style: normal;
+    font-size: large;
+
+    padding: 15px;
+    margin: 10px;
+
+}
+
+button:hover {
+    background-color: var(--tertiary);
+    font-style: italic;
+}
