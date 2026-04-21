@@ -1,0 +1,11 @@
+.topPanel {
+    display: flex;
+}
+
+.inputContainer {
+    margin: 3px
+}
+
+.dropdownContainer {
+    margin: 3px;
+}

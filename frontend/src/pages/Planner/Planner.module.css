@@ -1,0 +1,14 @@
+.plannerWrapper {
+    display:flex;
+    flex-direction: row;
+    height:inherit;
+}
+
+.panelContainer {
+    flex: 0 0 35vw;
+    border-right: 1px solid var(--contrast);
+}
+
+.plannerBoardContainer {
+    flex-grow: 3;
+}

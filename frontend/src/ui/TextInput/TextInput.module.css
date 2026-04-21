@@ -29,7 +29,7 @@ textarea {
     font-family: "Anonymous Pro", monospace;
     font-size: large;
     padding: 4px;
-    width: 35vw;
+    width: 100%;
     field-sizing: content;
     text-wrap: balance;
 }
