@@ -24,8 +24,12 @@
     font-style: italic;
 }
 
-input {
+textarea {
+    resize: none;
     font-family: "Anonymous Pro", monospace;
     font-size: large;
     padding: 4px;
+    width: 35vw;
+    field-sizing: content;
+    text-wrap: balance;
 }

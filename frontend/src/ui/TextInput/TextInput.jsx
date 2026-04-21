@@ -23,8 +23,8 @@ export default function TextInput({ options, placeholder, onSubmitPk }) {
     return (
     <div className={styles.searchContainer}>
         <div className={styles.searchBar}>
-            <input type="text" placeholder={placeholder} value={value} onChange={onChange}>
-            </input>
+            <textarea rows="1" placeholder={placeholder} value={value} onChange={onChange}>
+            </textarea>
         </div>
         <div className={styles.dropdownContainer}>
             {   value &&
