@@ -2,8 +2,7 @@ import { useState } from "react"
 import styles from "./TextInput.module.css"
 
 export default function TextInput({ options, placeholder, onSubmitPk }) {
-    options = [{"name": "CS", "id": 1}, {"name": "Biology", "id": 2}, {"name": "APK", "id": 3}, {"name": "Agricultural Sciences", "id": 4}]
-
+    
     const [value, setValue] = useState("")
     const [pk, setPk] = useState(0)
 
@@ -22,12 +21,12 @@ export default function TextInput({ options, placeholder, onSubmitPk }) {
     }
 
     return (
-    <div className="searchContainer">
-        <div className="searchBar">
+    <div className={styles.searchContainer}>
+        <div className={styles.searchBar}>
             <input type="text" placeholder={placeholder} value={value} onChange={onChange}>
             </input>
         </div>
-        <div className="dropdown">
+        <div className={styles.dropdownContainer}>
             {   value &&
                 options.filter(item => {
                     const searchTerm = value.toLowerCase();

@@ -1,3 +1,17 @@
+.searchContainer .dropdownContainer {
+    visibility: hidden;
+    max-height: 20vh;
+    overflow-y: scroll;
+}
+
+.searchContainer:focus-within .dropdownContainer {
+    visibility: visible;
+}
+
+.dropdownContainer:hover {
+    visibility: visible;
+}
+
 .dropdownItem {
     border: 1px solid var(--contrast);
     border-top: 0px;
