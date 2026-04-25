@@ -35,7 +35,7 @@ class Program:
         self.name:str = name_str
         self.degree:str = None
         self.url:str = self.base_url + url_str
-        self.courses:list = []
+        self.courses:set = set()
         self.serialized_courses:str = ""
         self.type:str = type_str # "major" "minor" "certificate"
         self.soup:BeautifulSoup = None
@@ -84,7 +84,7 @@ class Program:
 
                         courses += course_codes
 
-                self.courses = courses
+                self.courses.update(courses)
                     
             except Exception as e:
                 print(e)

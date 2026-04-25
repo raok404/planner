@@ -49,12 +49,12 @@ def program_type_list(request, type):
         serializer = ProgramSerializer(programs, many=True)
         return JsonResponse(serializer.data, safe=False)
     
-def program_options_list(request, type):
+def program_options_list(request):
     if request.method == "GET":
-        programs = Program.objects.filter(program_type=type)
+        programs = Program.objects.all()
         options = []
         for program in programs:
-            options.append({"id": program.pk, "name": program.name})
+            options.append({"id": program.pk, "name": program.name, "type": program.program_type})
         
         return JsonResponse(options, safe=False)
 
