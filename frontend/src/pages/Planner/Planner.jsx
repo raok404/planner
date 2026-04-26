@@ -23,9 +23,16 @@ export default function Planner() {
             const data = await res.json();
             setPrograms(data);
         }
+        
+        async function fetchCourses() {
+            const res = await fetch("http://127.0.0.1:8000/api/courses/")
+            const data = await res.json();
+            setCourses(data);
+        }
 
         fetchProgramOptions();
         fetchPrograms();
+        fetchCourses();
     }, []);
 
     const onChangeSelectedProgram = (programID) => {
@@ -37,7 +44,7 @@ export default function Planner() {
     return (
         <div className={styles.plannerWrapper}>
             <div className={styles.panelContainer}>
-                <SidePanel programOptions={programOptions} programInfo={programInfo} onChangeSelectedProgram={onChangeSelectedProgram}/>
+                <SidePanel programOptions={programOptions} programInfo={programInfo} courses={courses} onChangeSelectedProgram={onChangeSelectedProgram}/>
             </div>
             <div className={styles.plannerBoardContainer}>
 

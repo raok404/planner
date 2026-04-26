@@ -1,0 +1,8 @@
+.card {
+    border: 1px solid var(--contrast);
+    background-color: var(--secondary);
+}
+
+.card p {
+    font-size: medium;
+}
