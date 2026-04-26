@@ -1,6 +1,7 @@
 import styles from "./Planner.module.css"
 import { useState, useEffect } from "react";
 import SidePanel from "../../ui/SidePanel/SidePanel";
+import PlannerBoard from "../../ui/PlannerBoard/PlannerBoard";
 
 export default function Planner() {
     const [plan, setPlan] = useState({"Semester 1": []})
@@ -23,6 +24,12 @@ export default function Planner() {
             const data = await res.json();
             setPrograms(data);
         }
+
+        async function fetchCourseOptions() {
+            const res = await fetch("http://127.0.0.1:8000/api/courses/options/")
+            const data = await res.json();
+            setCourseOptions(data)
+        }
         
         async function fetchCourses() {
             const res = await fetch("http://127.0.0.1:8000/api/courses/")
@@ -32,6 +39,7 @@ export default function Planner() {
 
         fetchProgramOptions();
         fetchPrograms();
+        fetchCourseOptions();
         fetchCourses();
     }, []);
 
@@ -47,7 +55,7 @@ export default function Planner() {
                 <SidePanel programOptions={programOptions} programInfo={programInfo} courses={courses} onChangeSelectedProgram={onChangeSelectedProgram}/>
             </div>
             <div className={styles.plannerBoardContainer}>
-
+                <PlannerBoard courses={courses} courseOptions={courseOptions} />
             </div>
         </div>
     );
