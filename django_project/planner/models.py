@@ -1,6 +1,7 @@
 from django.db import models
 from backend.util_functions import get_prereq_tree_json
 from backend.util_classes import CatalogWebsite
+import json
 # Create your models here.
 
 class Course(models.Model):
@@ -22,10 +23,10 @@ class Course(models.Model):
         credits = row[2]
         prereq_str = row[3]
         if prereq_str:
-            prereqs_json = get_prereq_tree_json(prereq_str)
+            prereqs_json = json.loads(get_prereq_tree_json(prereq_str))
         coreq_str = row[5]
         if coreq_str:
-            coreq_json = get_prereq_tree_json(coreq_str)
+            coreq_json = json.loads(get_prereq_tree_json(coreq_str))
         attrs = row[7]
 
         if not prereq_str and not coreq_str:

@@ -4,10 +4,12 @@ import SidePanel from "../../ui/SidePanel/SidePanel";
 
 export default function Planner() {
     const [plan, setPlan] = useState({"Semester 1": []})
-    const [courses, setCourses] = useState()
+    const [courses, setCourses] = useState([])
+    const [programs, setPrograms] = useState([])
     const [programOptions, setProgramOptions] = useState([])
     const [courseOptions, setCourseOptions] = useState([])
     const [programID, setProgramID] = useState(0)
+    const [programInfo, setProgramInfo] = useState(null)
 
     useEffect(() => {
         async function fetchProgramOptions() {
@@ -16,13 +18,26 @@ export default function Planner() {
             setProgramOptions(data);
         }
 
+        async function fetchPrograms() {
+            const res = await fetch("http://127.0.0.1:8000/api/programs/")
+            const data = await res.json();
+            setPrograms(data);
+        }
+
         fetchProgramOptions();
+        fetchPrograms();
     }, []);
+
+    const onChangeSelectedProgram = (programID) => {
+        setProgramID(programID);
+        setProgramInfo(programs.filter(program=> {return program.id==programID})[0])
+    }
+
 
     return (
         <div className={styles.plannerWrapper}>
             <div className={styles.panelContainer}>
-                <SidePanel programOptions={programOptions}/>
+                <SidePanel programOptions={programOptions} programInfo={programInfo} onChangeSelectedProgram={onChangeSelectedProgram}/>
             </div>
             <div className={styles.plannerBoardContainer}>
 

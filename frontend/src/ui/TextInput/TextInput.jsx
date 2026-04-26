@@ -4,7 +4,6 @@ import styles from "./TextInput.module.css"
 export default function TextInput({ options, placeholder, onSubmitPk }) {
     
     const [value, setValue] = useState("")
-    const [pk, setPk] = useState(0)
 
     const onChange = (e) => {
         setValue(e.target.value)
@@ -12,12 +11,11 @@ export default function TextInput({ options, placeholder, onSubmitPk }) {
 
     const onItemClick = (item) => {
         setValue(item.name);
-        setPk(item.id);
         onSubmit(item.id);
     }
 
     const onSubmit = (pk) => {
-        console.log(pk);
+        onSubmitPk(pk);
     }
 
     return (
