@@ -16,6 +16,7 @@ export default function TextInput({ options, placeholder, onSubmitPk }) {
 
     const onSubmit = (pk) => {
         onSubmitPk(pk);
+        setValue("")
     }
 
     return (
