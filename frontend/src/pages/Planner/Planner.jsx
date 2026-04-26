@@ -4,7 +4,7 @@ import SidePanel from "../../ui/SidePanel/SidePanel";
 import PlannerBoard from "../../ui/PlannerBoard/PlannerBoard";
 
 export default function Planner() {
-    const [plan, setPlan] = useState({"Semester 1": []})
+    const [plan, setPlan] = useState([{"number": 1, "courses": []}])
     const [courses, setCourses] = useState([])
     const [programs, setPrograms] = useState([])
     const [programOptions, setProgramOptions] = useState([])
@@ -48,6 +48,10 @@ export default function Planner() {
         setProgramInfo(programs.filter(program=> {return program.id==programID})[0])
     }
 
+    const onAddSemester = () => {
+        setPlan(plan => [...plan, {"number": plan.length + 1, "courses": []}])
+    }
+
 
     return (
         <div className={styles.plannerWrapper}>
@@ -55,7 +59,7 @@ export default function Planner() {
                 <SidePanel programOptions={programOptions} programInfo={programInfo} courses={courses} onChangeSelectedProgram={onChangeSelectedProgram}/>
             </div>
             <div className={styles.plannerBoardContainer}>
-                <PlannerBoard courses={courses} courseOptions={courseOptions} />
+                <PlannerBoard courses={courses} courseOptions={courseOptions} plan={plan} onAddSemester={onAddSemester} />
             </div>
         </div>
     );
