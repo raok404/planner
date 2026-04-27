@@ -4,20 +4,40 @@ import TextInput from "../TextInput/TextInput";
 import CourseCard from "../CourseCard/CourseCard";
 import SemesterCard from "../SemesterCard/SemesterCard";
 import Button from "../Button/Button";
+import Dropdown from "../Dropdown/Dropdown";
 
-export default function PlannerBoard({ courses, courseOptions, plan, onAddSemester }) {
+export default function PlannerBoard({ courses, courseOptions, plan, onAddSemester, onUpdatePlan }) {
     const [selectedCourse, setSelectedCourse] = useState("")
+    const [selectedSemNumber, setSelectedSemNumber] = useState(1)
+
+    const getSemesterRange = () => {
+        let range = []
+        for (var i = 1; i <= plan.length; i++) {
+            range.push(i);
+        }
+        return range;
+    }
+
+    const onClickAdd = () => {
+        onUpdatePlan(selectedSemNumber, selectedCourse);
+        setSelectedCourse("");
+    }
+
     return(
         <div>
             <div className="topPanel">
                 <TextInput placeholder={"Add a course"} options={courseOptions} onSubmitPk={(pk)=>setSelectedCourse(pk)} />
                 <CourseCard courseCode={selectedCourse} courseInfo={courses.find(course => course.course_code==selectedCourse)} />
+                <div className={selectedCourse ? styles.visible : styles.hidden}>
+                    <Button onClick={onClickAdd}>Add To Semester</Button>
+                    <Dropdown options={getSemesterRange()} onChangeSelected={(value) => setSelectedSemNumber(value)} ></Dropdown>
+                </div>
             </div>
             <div className="bottomPanel">
                 {plan.map((semester=>
-                    <SemesterCard key={semester.number} number={semester.number} courses={semester.courses} />
+                    <SemesterCard key={semester.number} number={semester.number} courses={semester.courses} allCourses={courses} />
                 ))}
-                <Button onClick={onAddSemester} >Add Semester</Button>
+                <Button onClick={onAddSemester}>Add Semester</Button>
             </div>
         </div>
     );

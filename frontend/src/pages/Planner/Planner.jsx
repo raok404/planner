@@ -52,6 +52,11 @@ export default function Planner() {
         setPlan(plan => [...plan, {"number": plan.length + 1, "courses": []}])
     }
 
+    const onUpdatePlan = (semesterNum, course) => {
+        let oldCourses = plan[semesterNum - 1].courses
+        const newPlan = plan.map(semester => semester.number == semesterNum ? { ...semester, "courses": [...oldCourses, course]} : semester);
+        setPlan(newPlan);
+    }
 
     return (
         <div className={styles.plannerWrapper}>
@@ -59,7 +64,7 @@ export default function Planner() {
                 <SidePanel programOptions={programOptions} programInfo={programInfo} courses={courses} onChangeSelectedProgram={onChangeSelectedProgram}/>
             </div>
             <div className={styles.plannerBoardContainer}>
-                <PlannerBoard courses={courses} courseOptions={courseOptions} plan={plan} onAddSemester={onAddSemester} />
+                <PlannerBoard courses={courses} courseOptions={courseOptions} plan={plan} onAddSemester={onAddSemester} onUpdatePlan={onUpdatePlan} />
             </div>
         </div>
     );
