@@ -4,16 +4,26 @@ button {
 
     color: var(--contrast);
     font-family: "Anonymous Pro", monospace;
-    font-weight: 400;
     font-style: normal;
-    font-size: large;
-
-    padding: 15px;
-    margin: 10px;
-
 }
 
 button:hover {
     background-color: var(--tertiary);
     font-style: italic;
+}
+
+.medium { 
+    font-weight: 400;
+    font-size: large;
+
+    padding: 15px;
+    margin: 10px;
+}
+
+.small {
+    font-weight: 400;
+    font-size: small;
+
+    padding: 5px 9px;
+    margin: 10px;
 }

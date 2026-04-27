@@ -35,7 +35,9 @@ export default function PlannerBoard({ courses, courseOptions, plan, onAddSemest
             </div>
             <div className="bottomPanel">
                 {plan.map((semester=>
-                    <SemesterCard key={semester.number} number={semester.number} courses={semester.courses} allCourses={courses} />
+                    <div>
+                        <SemesterCard key={semester.number} number={semester.number} courses={semester.courses} allCourses={courses} />
+                    </div>
                 ))}
                 <Button onClick={onAddSemester}>Add Semester</Button>
             </div>

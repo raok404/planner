@@ -1,8 +1,33 @@
 .card {
     border: 1px solid var(--contrast);
     background-color: var(--secondary);
+    padding: 0px 10px;
+}
+
+.card:hover {
+    font-style: italic;
 }
 
 .card p {
     font-size: medium;
+}
+
+.top {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+}
+
+.topRight {
+    display: flex;
+    flex-direction: row;
+}
+
+.visible {
+    visibility: visible;
+}
+
+.hidden {
+    visibility: hidden;
+    display: none;
 }
