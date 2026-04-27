@@ -29,7 +29,11 @@ export default function PlannerBoard({ courses, courseOptions, plan, onAddSemest
 
     const onDeleteSem = (num) => {
         if (selectedSemNumber == plan.length) {
+            if (plan.length == 1) {
+                setSelectedSemNumber(1);
+            }            else {
             setSelectedSemNumber(selectedSemNumber - 1);
+            }
         }
         onDeleteSemester(num);
     }
