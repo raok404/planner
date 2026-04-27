@@ -2,7 +2,6 @@ import CourseCard from "../CourseCard/CourseCard";
 
 export default function ProgramInfo({ programInfo, courses }) {
     const getCourseList = () => {
-        console.log(programInfo)
         if (!programInfo) {
             return [];
         }

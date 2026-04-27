@@ -19,8 +19,12 @@ export default function PlannerBoard({ courses, courseOptions, plan, onAddSemest
     }
 
     const onClickAdd = () => {
-        onUpdatePlan(selectedSemNumber, selectedCourse);
+        onUpdatePlan(selectedSemNumber, selectedCourse, true);
         setSelectedCourse("");
+    }
+
+    const onDeleteCourse = (semNumber, course) => {
+        onUpdatePlan(semNumber, course, false);
     }
 
     return(
@@ -35,9 +39,7 @@ export default function PlannerBoard({ courses, courseOptions, plan, onAddSemest
             </div>
             <div className="bottomPanel">
                 {plan.map((semester=>
-                    <div>
-                        <SemesterCard key={semester.number} number={semester.number} courses={semester.courses} allCourses={courses} />
-                    </div>
+                    <SemesterCard key={semester.number} number={semester.number} courses={semester.courses} allCourses={courses} onDeleteCourse={onDeleteCourse} />
                 ))}
                 <Button onClick={onAddSemester}>Add Semester</Button>
             </div>

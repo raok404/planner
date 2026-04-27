@@ -52,10 +52,16 @@ export default function Planner() {
         setPlan(plan => [...plan, {"number": plan.length + 1, "courses": []}])
     }
 
-    const onUpdatePlan = (semesterNum, course) => {
+    const onUpdatePlan = (semesterNum, course, add) => {
         let oldCourses = plan[semesterNum - 1].courses
-        const newPlan = plan.map(semester => semester.number == semesterNum ? { ...semester, "courses": [...oldCourses, course]} : semester);
-        setPlan(newPlan);
+        if (add) {
+            const newPlan = plan.map(semester => semester.number == semesterNum ? { ...semester, "courses": [...oldCourses, course]} : semester);
+            setPlan(newPlan);
+        }
+        else {
+            const newPlan = plan.map(semester => semester.number == semesterNum ? { ...semester, "courses": oldCourses.filter((item)=> item != course)} : semester);
+            setPlan(newPlan);
+        }
     }
 
     return (
