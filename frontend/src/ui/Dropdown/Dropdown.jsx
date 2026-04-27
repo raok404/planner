@@ -1,16 +1,12 @@
-import { useState } from "react";
-
-export default function Dropdown({ options, onChangeSelected }) {
-    const [dropDownValue, setDropDownValue] = useState(options[0])
+export default function Dropdown({ options, onChangeSelected, dropDownValue }) {
 
     const update = (value) => {
-        setDropDownValue(value);
         onChangeSelected(value);
     }
 
     return (
         <div>
-            <select onChange={(e)=> update(e.target.value)}>
+            <select onChange={(e)=> update(e.target.value)} value={dropDownValue}>
                 {options.map((item)=> (
                     <option value={item} key={item}>{item}</option>
                 ))}

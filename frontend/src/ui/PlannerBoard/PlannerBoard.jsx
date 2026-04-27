@@ -6,7 +6,7 @@ import SemesterCard from "../SemesterCard/SemesterCard";
 import Button from "../Button/Button";
 import Dropdown from "../Dropdown/Dropdown";
 
-export default function PlannerBoard({ courses, courseOptions, plan, onAddSemester, onUpdatePlan }) {
+export default function PlannerBoard({ courses, courseOptions, plan, onAddSemester, onDeleteSemester, onUpdatePlan }) {
     const [selectedCourse, setSelectedCourse] = useState("")
     const [selectedSemNumber, setSelectedSemNumber] = useState(1)
 
@@ -27,19 +27,26 @@ export default function PlannerBoard({ courses, courseOptions, plan, onAddSemest
         onUpdatePlan(semNumber, course, false);
     }
 
+    const onDeleteSem = (num) => {
+        if (selectedSemNumber == plan.length) {
+            setSelectedSemNumber(selectedSemNumber - 1);
+        }
+        onDeleteSemester(num);
+    }
+
     return(
         <div>
             <div className="topPanel">
                 <TextInput placeholder={"Add a course"} options={courseOptions} onSubmitPk={(pk)=>setSelectedCourse(pk)} />
                 <CourseCard courseCode={selectedCourse} courseInfo={courses.find(course => course.course_code==selectedCourse)} />
                 <div className={selectedCourse ? styles.visible : styles.hidden}>
-                    <Button onClick={onClickAdd}>Add To Semester</Button>
-                    <Dropdown options={getSemesterRange()} onChangeSelected={(value) => setSelectedSemNumber(value)} ></Dropdown>
+                    {plan.length > 0 && <Button onClick={onClickAdd}>Add To Semester</Button>}
+                    <Dropdown options={getSemesterRange()} onChangeSelected={(value) => setSelectedSemNumber(value)} dropDownValue={selectedSemNumber} ></Dropdown>
                 </div>
             </div>
             <div className="bottomPanel">
                 {plan.map((semester=>
-                    <SemesterCard key={semester.number} number={semester.number} courses={semester.courses} allCourses={courses} onDeleteCourse={onDeleteCourse} />
+                    <SemesterCard key={semester.number} number={semester.number} courses={semester.courses} allCourses={courses} onDeleteCourse={onDeleteCourse} onDeleteSemester={onDeleteSem} />
                 ))}
                 <Button onClick={onAddSemester}>Add Semester</Button>
             </div>
