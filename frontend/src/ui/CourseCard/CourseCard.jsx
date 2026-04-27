@@ -16,9 +16,9 @@ export default function CourseCard({ courseInfo, courseCode, onClose=false }) {
                     </div>
                 </div>
                 <div className={expanded ? styles.visible : styles.hidden}>
-                    <p>Prerequisites: {courseInfo.prereqs_raw}</p>
-                    <p>Corequisites: {courseInfo.coreqs_raw}</p>
-                    <p>Attributes: {courseInfo.attributes}</p>
+                    {courseInfo.prereqs_raw && <p>Prerequisites: {courseInfo.prereqs_raw}</p>}
+                    {courseInfo.coreqs_raw && <p>Corequisites: {courseInfo.coreqs_raw}</p>}
+                    {courseInfo.attributes && <p>Attributes: {courseInfo.attributes}</p>}
                 </div>
             </div>
         ) : 
