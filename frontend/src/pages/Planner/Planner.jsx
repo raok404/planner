@@ -2,9 +2,12 @@ import styles from "./Planner.module.css"
 import { useState, useEffect } from "react";
 import SidePanel from "../../ui/SidePanel/SidePanel";
 import PlannerBoard from "../../ui/PlannerBoard/PlannerBoard";
+import { Node } from "../../utils/node";
+import { combinePrereqCoreq } from "../../utils/evalUtils";
 
 export default function Planner() {
     const [plan, setPlan] = useState([{"number": 1, "courses": []}])
+    const [planEvaluation, setPlanEvaluation] = useState({})
     const [courses, setCourses] = useState([])
     const [programs, setPrograms] = useState([])
     const [programOptions, setProgramOptions] = useState([])
@@ -42,6 +45,50 @@ export default function Planner() {
         fetchCourseOptions();
         fetchCourses();
     }, []);
+
+    useEffect(() => {
+        function getEvalStatus() {
+            let evalStatuses = {};
+            let prevTakenCourses = [];
+            for (const sem of plan) {
+                const currentCourses = [...sem.courses]
+                for (const course of sem.courses) {
+                    let prereqStatus = {};
+                    let coreqStatus = {};
+                    const courseInfo = getCourseInfo(course)
+
+                    if (courseInfo.prereqs_json) {
+                        const prereqTree = Node.getRootFromJSON(courseInfo.prereqs_json);
+                        prereqStatus = prereqTree.evaluateDetail(prevTakenCourses)
+                    }
+                    else {
+                        prereqStatus = {"eligible": true, "other": false, "missing": [], "satisfied": []}
+                    }
+
+                    if (courseInfo.coreqs_json) {
+                        const prereqTree = Node.getRootFromJSON(courseInfo.coreqs_json);
+                        coreqStatus = prereqTree.evaluateDetail(prevTakenCourses)
+                    }
+                    else {
+                        coreqStatus = {"eligible": true, "other": false, "missing": [], "satisfied": []}
+                    }
+
+                    evalStatuses[course] = combinePrereqCoreq(prereqStatus, coreqStatus);
+                    
+                }
+                prevTakenCourses.push(...sem.courses)
+            }
+
+            return evalStatuses;
+        }
+
+        setPlanEvaluation(getEvalStatus());
+
+    }, [plan])
+
+    const getCourseInfo = (courseCode) => {
+        return courses.find((item)=> item.course_code == courseCode);
+    }
 
     const onChangeSelectedProgram = (programID) => {
         setProgramID(programID);
