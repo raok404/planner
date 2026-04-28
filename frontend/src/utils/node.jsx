@@ -35,6 +35,58 @@ export class Node {
         }
     }
 
+    evaluateDetail(coursesTaken) {
+        let result = {"eligible": true, "satisfied": [], "missing": [], "other": false}
+        if (this.type === "COURSE") {
+            if (coursesTaken.includes(this.value)) {
+                result.satisfied.push(this.value)
+            }
+            else {
+                result.eligible = false
+                result.missing.push(this.value)
+            }
+        } else if (this.type === "AND") {
+            for (const child of this.children) {
+                if (child.type === "OTHER") {
+                    result.other = true;
+                    continue;
+                }
+                const childResult = child.evaluateDetail(coursesTaken);
+                if (!childResult.eligible) {
+                    result.eligible = false;
+                }
+                if (childResult.other) {
+                    result.other = true;
+                }
+                result.satisfied.push(...childResult.satisfied)
+                result.missing.push(...childResult.missing)
+            }
+        } else if (this.type === "OR") {
+            let unsatisfied = []
+            let atLeastOneTrue = false;
+            for (const child of this.children) {
+                if (child.type === "OTHER") {
+                    result.other = true;
+                    continue;
+                }
+                const childResult = child.evaluateDetail(coursesTaken);
+                if (childResult.eligible) {
+                    atLeastOneTrue = true;
+                    result.satisfied.push(...childResult.satisfied)
+                }
+                if (childResult.other) {
+                    result.other = true;
+                }
+                unsatisfied.push(...childResult.missing);
+            }
+            if (!atLeastOneTrue) {
+                result.eligible = false;
+                result.missing.push(...unsatisfied)
+            }
+        }
+        return result;
+    }
+
     collapseOther() {
         if (this.children.length === 0) {
             return this;
