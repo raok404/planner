@@ -38,7 +38,7 @@ export class Node {
     evaluateDetail(coursesTaken) {
         let result = {"eligible": true, "satisfied": [], "missing": [], "other": false}
         if (this.type === "COURSE") {
-            if (coursesTaken.includes(this.value)) {
+            if (coursesTaken.includes(this.value) || coursesTaken.includes(this.value+"C")) {
                 result.satisfied.push(this.value)
             }
             else {
