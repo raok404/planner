@@ -5,6 +5,7 @@ import Button from "../Button/Button";
 export default function CourseCard({ courseInfo, courseCode, evalStatus=null, onClose=false }) {
     const [expanded, setExpanded] = useState(false)
     let cardStyle = `${styles.card}`
+    let warningStyle = `${styles.hidden}`
     
     if (evalStatus && !evalStatus.eligible) {
         cardStyle = `${styles.card} ${styles.flagged}`
@@ -25,6 +26,11 @@ export default function CourseCard({ courseInfo, courseCode, evalStatus=null, on
                     {courseInfo.coreqs_raw && <p>Corequisites: {courseInfo.coreqs_raw}</p>}
                     {courseInfo.attributes && <p>Attributes: {courseInfo.attributes}</p>}
                 </div>
+                { evalStatus && !evalStatus.eligible && 
+                <div className={styles.warning}>
+                    <p>! Note: these prerequisites may be missing: {evalStatus.missing.map((item)=> `${item} `)}</p>
+                </div>
+                }
             </div>
         ) : 
         (<div className={styles.card}>{courseCode}</div>)

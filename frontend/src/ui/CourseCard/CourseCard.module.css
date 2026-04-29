@@ -1,7 +1,10 @@
 .card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
     border: 1px solid var(--contrast);
     background-color: var(--secondary);
-    padding: 0px 10px;
+    padding: 10px 10px;
 }
 
 .card:hover {
@@ -10,12 +13,14 @@
 
 .card p {
     font-size: medium;
+    margin: 0;
 }
 
 .top {
     display: flex;
     flex-direction: row;
     justify-content: space-between;
+    align-items: center;
 }
 
 .topRight {
@@ -36,4 +41,10 @@
 
 .flagged {
     background-color: var(--tertiary);
+}
+
+.warning {
+    background-color: var(--secondary);
+    border: 1px solid var(--contrast);
+    padding: 10px;
 }
