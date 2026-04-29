@@ -90,6 +90,10 @@ export default function Planner() {
         return courses.find((item)=> item.course_code == courseCode);
     }
 
+    const getEval = (courseCode) => {
+        return planEvaluation[courseCode];
+    }
+
     const onChangeSelectedProgram = (programID) => {
         setProgramID(programID);
         setProgramInfo(programs.filter(program=> {return program.id==programID})[0])
@@ -121,7 +125,7 @@ export default function Planner() {
                 <SidePanel programOptions={programOptions} programInfo={programInfo} getCourseInfo={getCourseInfo} onChangeSelectedProgram={onChangeSelectedProgram}/>
             </div>
             <div className={styles.plannerBoardContainer}>
-                <PlannerBoard getCourseInfo={getCourseInfo} courseOptions={courseOptions} plan={plan} onAddSemester={onAddSemester} onDeleteSemester={onDeleteSemester} onUpdatePlan={onUpdatePlan} />
+                <PlannerBoard getCourseInfo={getCourseInfo} courseOptions={courseOptions} plan={plan} getEval={getEval} onAddSemester={onAddSemester} onDeleteSemester={onDeleteSemester} onUpdatePlan={onUpdatePlan} />
             </div>
         </div>
     );

@@ -6,7 +6,7 @@ import SemesterCard from "../SemesterCard/SemesterCard";
 import Button from "../Button/Button";
 import Dropdown from "../Dropdown/Dropdown";
 
-export default function PlannerBoard({ getCourseInfo, courseOptions, plan, onAddSemester, onDeleteSemester, onUpdatePlan }) {
+export default function PlannerBoard({ getCourseInfo, courseOptions, plan, getEval, onAddSemester, onDeleteSemester, onUpdatePlan }) {
     const [selectedCourse, setSelectedCourse] = useState("")
     const [selectedSemNumber, setSelectedSemNumber] = useState(1)
 
@@ -50,7 +50,7 @@ export default function PlannerBoard({ getCourseInfo, courseOptions, plan, onAdd
             </div>
             <div className="bottomPanel">
                 {plan.map((semester=>
-                    <SemesterCard key={semester.number} number={semester.number} courses={semester.courses} getCourseInfo={getCourseInfo} onDeleteCourse={onDeleteCourse} onDeleteSemester={onDeleteSem} />
+                    <SemesterCard key={semester.number} number={semester.number} courses={semester.courses} getCourseInfo={getCourseInfo} getEval={getEval} onDeleteCourse={onDeleteCourse} onDeleteSemester={onDeleteSem} />
                 ))}
                 <Button onClick={onAddSemester}>Add Semester</Button>
             </div>

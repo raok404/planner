@@ -2,12 +2,17 @@ import { useState } from "react";
 import styles from "./CourseCard.module.css"
 import Button from "../Button/Button";
 
-export default function CourseCard({ courseInfo, courseCode, onClose=false }) {
+export default function CourseCard({ courseInfo, courseCode, evalStatus=null, onClose=false }) {
     const [expanded, setExpanded] = useState(false)
+    let cardStyle = `${styles.card}`
+    
+    if (evalStatus && !evalStatus.eligible) {
+        cardStyle = `${styles.card} ${styles.flagged}`
+    }
 
     return (
         courseInfo ? (
-            <div className={styles.card} onClick={()=> {setExpanded(!expanded)}} >
+            <div className={cardStyle} onClick={()=> {setExpanded(!expanded)}} >
                 <div className={styles.top}>
                     <p>{courseInfo.course_code} {courseInfo.course_title}</p>
                     <div className={styles.topRight}>

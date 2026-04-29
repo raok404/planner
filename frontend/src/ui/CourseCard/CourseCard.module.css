@@ -33,3 +33,7 @@
     visibility: hidden;
     display: none;
 }
+
+.flagged {
+    background-color: var(--tertiary);
+}
