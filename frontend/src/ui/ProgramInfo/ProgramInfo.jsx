@@ -1,3 +1,4 @@
+import styles from "./ProgramInfo.module.css"
 import CourseCard from "../CourseCard/CourseCard";
 
 export default function ProgramInfo({ programInfo, getCourseInfo }) {
@@ -5,7 +6,7 @@ export default function ProgramInfo({ programInfo, getCourseInfo }) {
         if (!programInfo) {
             return [];
         }
-        return programInfo.courses_text.split(";").map(
+        return programInfo.recommended_courses.map(
             (courseCode) => {
                 const courseInfo = getCourseInfo(courseCode)
                 return <CourseCard key={courseCode} courseInfo={courseInfo} courseCode={courseCode} />
@@ -14,9 +15,11 @@ export default function ProgramInfo({ programInfo, getCourseInfo }) {
     }
     return (
         programInfo && 
-        <div>
+        <div className={styles.programInfoContainer}>
             <p>{programInfo.name}</p>
-            {getCourseList()}
+            <div className={styles.courseList}>
+                {getCourseList()}
+            </div>
         </div>
     );
 }

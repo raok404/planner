@@ -42,7 +42,7 @@ export default function PlannerBoard({ getCourseInfo, courseOptions, plan, getEv
         <div>
             <div className="topPanel">
                 <TextInput placeholder={"Add a course"} options={courseOptions} onSubmitPk={(pk)=>setSelectedCourse(pk)} />
-                <CourseCard courseCode={selectedCourse} courseInfo={getCourseInfo(selectedCourse)} />
+                {selectedCourse && <CourseCard courseCode={selectedCourse} courseInfo={getCourseInfo(selectedCourse)} />}
                 <div className={selectedCourse ? styles.visible : styles.hidden}>
                     {plan.length > 0 && <Button onClick={onClickAdd}>Add To Semester</Button>}
                     <Dropdown options={getSemesterRange()} onChangeSelected={(value) => setSelectedSemNumber(value)} dropDownValue={selectedSemNumber} ></Dropdown>
