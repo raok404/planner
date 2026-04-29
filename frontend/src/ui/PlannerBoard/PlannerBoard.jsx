@@ -6,7 +6,7 @@ import SemesterCard from "../SemesterCard/SemesterCard";
 import Button from "../Button/Button";
 import Dropdown from "../Dropdown/Dropdown";
 
-export default function PlannerBoard({ courses, courseOptions, plan, onAddSemester, onDeleteSemester, onUpdatePlan }) {
+export default function PlannerBoard({ getCourseInfo, courseOptions, plan, onAddSemester, onDeleteSemester, onUpdatePlan }) {
     const [selectedCourse, setSelectedCourse] = useState("")
     const [selectedSemNumber, setSelectedSemNumber] = useState(1)
 
@@ -42,7 +42,7 @@ export default function PlannerBoard({ courses, courseOptions, plan, onAddSemest
         <div>
             <div className="topPanel">
                 <TextInput placeholder={"Add a course"} options={courseOptions} onSubmitPk={(pk)=>setSelectedCourse(pk)} />
-                <CourseCard courseCode={selectedCourse} courseInfo={courses.find(course => course.course_code==selectedCourse)} />
+                <CourseCard courseCode={selectedCourse} courseInfo={getCourseInfo(selectedCourse)} />
                 <div className={selectedCourse ? styles.visible : styles.hidden}>
                     {plan.length > 0 && <Button onClick={onClickAdd}>Add To Semester</Button>}
                     <Dropdown options={getSemesterRange()} onChangeSelected={(value) => setSelectedSemNumber(value)} dropDownValue={selectedSemNumber} ></Dropdown>
@@ -50,7 +50,7 @@ export default function PlannerBoard({ courses, courseOptions, plan, onAddSemest
             </div>
             <div className="bottomPanel">
                 {plan.map((semester=>
-                    <SemesterCard key={semester.number} number={semester.number} courses={semester.courses} allCourses={courses} onDeleteCourse={onDeleteCourse} onDeleteSemester={onDeleteSem} />
+                    <SemesterCard key={semester.number} number={semester.number} courses={semester.courses} getCourseInfo={getCourseInfo} onDeleteCourse={onDeleteCourse} onDeleteSemester={onDeleteSem} />
                 ))}
                 <Button onClick={onAddSemester}>Add Semester</Button>
             </div>

@@ -118,10 +118,10 @@ export default function Planner() {
     return (
         <div className={styles.plannerWrapper}>
             <div className={styles.panelContainer}>
-                <SidePanel programOptions={programOptions} programInfo={programInfo} courses={courses} onChangeSelectedProgram={onChangeSelectedProgram}/>
+                <SidePanel programOptions={programOptions} programInfo={programInfo} getCourseInfo={getCourseInfo} onChangeSelectedProgram={onChangeSelectedProgram}/>
             </div>
             <div className={styles.plannerBoardContainer}>
-                <PlannerBoard courses={courses} courseOptions={courseOptions} plan={plan} onAddSemester={onAddSemester} onDeleteSemester={onDeleteSemester} onUpdatePlan={onUpdatePlan} />
+                <PlannerBoard getCourseInfo={getCourseInfo} courseOptions={courseOptions} plan={plan} onAddSemester={onAddSemester} onDeleteSemester={onDeleteSemester} onUpdatePlan={onUpdatePlan} />
             </div>
         </div>
     );

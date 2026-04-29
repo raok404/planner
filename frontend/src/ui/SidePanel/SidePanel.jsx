@@ -4,7 +4,7 @@ import Dropdown from "../Dropdown/Dropdown";
 import ProgramInfo from "../ProgramInfo/ProgramInfo";
 import { useState } from "react";
 
-export default function SidePanel({ programOptions, onChangeSelectedProgram, programInfo, courses }) {
+export default function SidePanel({ programOptions, onChangeSelectedProgram, programInfo, getCourseInfo }) {
     const [selectedProgramType, setSelectedProgramType] = useState("major")
     const onChangeProgramOption = (option) => {
         setSelectedProgramType(option);
@@ -21,7 +21,7 @@ export default function SidePanel({ programOptions, onChangeSelectedProgram, pro
                 </div>
             </div>
             <div>
-                <ProgramInfo programInfo={programInfo} courses={courses} />
+                <ProgramInfo programInfo={programInfo} getCourseInfo={getCourseInfo} />
             </div>
         </div>
     );
