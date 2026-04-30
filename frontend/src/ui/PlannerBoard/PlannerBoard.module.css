@@ -6,3 +6,8 @@
     display: none;
     visibility: hidden;
 }
+
+.container {
+    max-height: 90vh;
+    overflow-y: scroll;
+}

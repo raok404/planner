@@ -39,7 +39,7 @@ export default function PlannerBoard({ getCourseInfo, courseOptions, plan, getEv
     }
 
     return(
-        <div>
+        <div className={styles.container}>
             <div className="topPanel">
                 <TextInput placeholder={"Add a course"} options={courseOptions} onSubmitPk={(pk)=>setSelectedCourse(pk)} />
                 {selectedCourse && <CourseCard courseCode={selectedCourse} courseInfo={getCourseInfo(selectedCourse)} />}

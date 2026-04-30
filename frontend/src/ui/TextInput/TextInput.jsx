@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import styles from "./TextInput.module.css"
 
 export default function TextInput({ options, placeholder, onSubmitPk }) {
@@ -19,13 +19,21 @@ export default function TextInput({ options, placeholder, onSubmitPk }) {
         setValue("")
     }
 
+    let dropdownStyle = `${styles.dropdownContainer}`
+
+    useEffect(()=> {
+        if (value == "") {
+            `${styles.dropdownContainer} ${styles.hidden}`
+        }
+    }, [value])
+
     return (
     <div className={styles.searchContainer}>
         <div className={styles.searchBar}>
             <textarea rows="1" placeholder={placeholder} value={value} onChange={onChange}>
             </textarea>
         </div>
-        <div className={styles.dropdownContainer}>
+        <div className={dropdownStyle}>
             {   value &&
                 options.filter(item => {
                     const searchTerm = value.toLowerCase();

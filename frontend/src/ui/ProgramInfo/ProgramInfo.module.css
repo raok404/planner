@@ -1,0 +1,20 @@
+.programInfoContainer {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    flex: 1;
+    min-height: 0;
+}
+
+.courseList {
+    max-height: 100%;
+    min-height: 0;
+    overflow-y: scroll;
+    border-bottom: 1px solid var(--contrast);
+    border-top: 1px solid var(--contrast);
+
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}

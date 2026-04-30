@@ -11,7 +11,7 @@ export default function SidePanel({ programOptions, onChangeSelectedProgram, pro
     }
 
     return (
-        <div>
+        <div className={styles.container}>
             <div className={styles.topPanel}>
                 <div className={styles.inputContainer}>
                     <TextInput placeholder={"Search majors"} options={programOptions.filter(item=> {return item.type==selectedProgramType})} onSubmitPk={onChangeSelectedProgram}/>
@@ -20,7 +20,7 @@ export default function SidePanel({ programOptions, onChangeSelectedProgram, pro
                     <Dropdown options={["major", "minor", "certificate"]} onChangeSelected={onChangeProgramOption} />
                 </div>
             </div>
-            <div>
+            <div className={styles.programInfo}>
                 <ProgramInfo programInfo={programInfo} getCourseInfo={getCourseInfo} />
             </div>
         </div>

@@ -1,20 +1,38 @@
 .searchContainer .dropdownContainer {
     visibility: hidden;
+    display: none;
     max-height: 20vh;
     overflow-y: scroll;
 }
 
 .searchContainer:focus-within .dropdownContainer {
     visibility: visible;
+    display: block;
+    width: 100%;
+}
+
+.searchContainer {
+    flex: 1;
+    min-width: 0;
 }
 
 .dropdownContainer:hover {
     visibility: visible;
+    display: block;
+}
+
+.dropdownContainer {
+    width: inherit;
+    border: 1px solid var(--contrast);
+}
+
+.hidden {
+    visibility: hidden;
+    display: none;
 }
 
 .dropdownItem {
-    border: 1px solid var(--contrast);
-    border-top: 0px;
+    border-bottom: 1px solid var(--contrast);
     background-color: var(--secondary);
     padding: 4px;
 }
@@ -30,6 +48,6 @@ textarea {
     font-size: large;
     padding: 4px;
     width: 100%;
-    field-sizing: content;
     text-wrap: balance;
+    box-sizing: border-box;
 }
