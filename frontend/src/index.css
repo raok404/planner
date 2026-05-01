@@ -5,6 +5,7 @@
   --secondary: white;
   --tertiary: #ffd0af;
   --contrast: rgb(0, 0, 0);
+  --warning: #fca37a;
 
   scrollbar-width: none;
   -ms-overflow-style: none;

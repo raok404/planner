@@ -14,6 +14,10 @@
 .searchContainer {
     flex: 1;
     min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
 }
 
 .dropdownContainer:hover {
@@ -46,7 +50,7 @@ textarea {
     resize: none;
     font-family: "Anonymous Pro", monospace;
     font-size: large;
-    padding: 4px;
+    padding: 10px;
     width: 100%;
     text-wrap: balance;
     box-sizing: border-box;

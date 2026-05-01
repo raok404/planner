@@ -16,7 +16,7 @@ export default function ProgramInfo({ programInfo, getCourseInfo }) {
     return (
         programInfo && 
         <div className={styles.programInfoContainer}>
-            <p>{programInfo.name}</p>
+            <p className={styles.programName}>{programInfo.name}</p>
             <div className={styles.courseList}>
                 {getCourseList()}
             </div>

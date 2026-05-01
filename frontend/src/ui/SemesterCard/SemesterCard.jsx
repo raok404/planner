@@ -6,10 +6,10 @@ export default function SemesterCard({ number, courses, getCourseInfo, getEval, 
     return(
         <div className={styles.card}>
             <div className={styles.top}>
-                Semester {number}
+                <p className={styles.semesterTitle}>Semester {number}</p>
                 <Button buttonStyle="small" onClick={()=> {onDeleteSemester(number)}} >x</Button>
             </div>
-            <div>
+            <div className={styles.courseList}>
                 {courses.map(course=> <CourseCard key={course} courseCode={course} courseInfo={getCourseInfo(course)} evalStatus={getEval(course)} onClose={()=> {onDeleteCourse(number, course)}} />)}
             </div>
         </div>

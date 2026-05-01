@@ -40,7 +40,7 @@ export default function PlannerBoard({ getCourseInfo, courseOptions, plan, getEv
 
     return(
         <div className={styles.container}>
-            <div className="topPanel">
+            <div className={styles.topPanel}>
                 <TextInput placeholder={"Add a course"} options={courseOptions} onSubmitPk={(pk)=>setSelectedCourse(pk)} />
                 {selectedCourse && <CourseCard courseCode={selectedCourse} courseInfo={getCourseInfo(selectedCourse)} />}
                 <div className={selectedCourse ? styles.visible : styles.hidden}>
@@ -48,11 +48,15 @@ export default function PlannerBoard({ getCourseInfo, courseOptions, plan, getEv
                     <Dropdown options={getSemesterRange()} onChangeSelected={(value) => setSelectedSemNumber(value)} dropDownValue={selectedSemNumber} ></Dropdown>
                 </div>
             </div>
-            <div className="bottomPanel">
-                {plan.map((semester=>
-                    <SemesterCard key={semester.number} number={semester.number} courses={semester.courses} getCourseInfo={getCourseInfo} getEval={getEval} onDeleteCourse={onDeleteCourse} onDeleteSemester={onDeleteSem} />
-                ))}
-                <Button onClick={onAddSemester}>Add Semester</Button>
+            <div className={styles.bottomPanel}>
+                <div className={styles.semesters}>
+                    {plan.map((semester=>
+                        <SemesterCard key={semester.number} number={semester.number} courses={semester.courses} getCourseInfo={getCourseInfo} getEval={getEval} onDeleteCourse={onDeleteCourse} onDeleteSemester={onDeleteSem} />
+                    ))}
+                </div>
+                <div>
+                    <Button onClick={onAddSemester}>Add a Semester</Button>
+                </div>
             </div>
         </div>
     );

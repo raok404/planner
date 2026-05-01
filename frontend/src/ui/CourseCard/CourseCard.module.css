@@ -3,7 +3,7 @@
     flex-direction: column;
     gap: 10px;
     border: 1px solid var(--contrast);
-    background-color: var(--secondary);
+    background-color: var(--tertiary);
     padding: 10px 10px;
 }
 
@@ -40,7 +40,7 @@
 }
 
 .flagged {
-    background-color: var(--tertiary);
+    background-color: var(--warning);
 }
 
 .warning {

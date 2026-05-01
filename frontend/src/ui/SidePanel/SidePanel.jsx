@@ -13,16 +13,17 @@ export default function SidePanel({ programOptions, onChangeSelectedProgram, pro
     return (
         <div className={styles.container}>
             <div className={styles.topPanel}>
-                <div className={styles.inputContainer}>
-                    <TextInput placeholder={"Search majors"} options={programOptions.filter(item=> {return item.type==selectedProgramType})} onSubmitPk={onChangeSelectedProgram}/>
-                </div>
                 <div className={styles.dropdownContainer}>
+                    <p>Explore programs</p>
                     <Dropdown options={["major", "minor", "certificate"]} onChangeSelected={onChangeProgramOption} />
                 </div>
+                <div className={styles.inputContainer}>
+                    <TextInput placeholder={"Search " + selectedProgramType + "s"} options={programOptions.filter(item=> {return item.type==selectedProgramType})} onSubmitPk={onChangeSelectedProgram}/>
+                </div>
             </div>
-            <div className={styles.programInfo}>
+            {programInfo && <div className={styles.programInfo}>
                 <ProgramInfo programInfo={programInfo} getCourseInfo={getCourseInfo} />
-            </div>
+            </div>}
         </div>
     );
 }
