@@ -1,0 +1,3 @@
+from util_classes import create_all_course_csv
+
+create_all_course_csv()

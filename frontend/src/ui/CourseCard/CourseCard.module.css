@@ -1,0 +1,50 @@
+.card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    border: 1px solid var(--contrast);
+    background-color: var(--tertiary);
+    padding: 10px 10px;
+}
+
+.card:hover {
+    font-weight: bold;
+}
+
+.card p {
+    font-size: medium;
+    margin: 0;
+}
+
+.top {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.topRight {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+}
+
+.visible {
+    visibility: visible;
+}
+
+.hidden {
+    visibility: hidden;
+    display: none;
+}
+
+.flagged {
+    background-color: var(--warning);
+}
+
+.warning {
+    background-color: var(--secondary);
+    border: 1px solid var(--contrast);
+    padding: 10px;
+}

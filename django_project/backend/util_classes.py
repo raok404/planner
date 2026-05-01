@@ -4,7 +4,7 @@ import re
 import csv
 from time import sleep
 from datetime import date
-from prereq_parser import Normalizer
+from .prereq_parser import Normalizer
 
 class Course:
     def __init__(self, name_str, code_str):
@@ -35,7 +35,7 @@ class Program:
         self.name:str = name_str
         self.degree:str = None
         self.url:str = self.base_url + url_str
-        self.courses:list = []
+        self.courses:set = set()
         self.serialized_courses:str = ""
         self.type:str = type_str # "major" "minor" "certificate"
         self.soup:BeautifulSoup = None
@@ -84,7 +84,7 @@ class Program:
 
                         courses += course_codes
 
-                self.courses = courses
+                self.courses.update(courses)
                     
             except Exception as e:
                 print(e)
@@ -149,7 +149,8 @@ class Program:
     
     def set_serialized_courses(self):
         for course in self.courses:
-            self.serialized_courses += course + ";"
+            self.serialized_courses += (course[0:3] + course[4:] + ";")
+        
     
 
         
@@ -258,6 +259,64 @@ class CatalogWebsite:
         
         return links
     
+    def scrape_single_course(course_code: str):
+        base_link = "https://catalog.ufl.edu/search/?P="
+        base_link += course_code[0:3] + "%20" + course_code[3:]
+        soup = Crawler.get_page(base_link)
+        if not soup:
+            return None
+        course = soup.find("div", class_="searchresult search-courseresult")
+        if not course:
+            return None
+        title = course.find("h2").get_text()
+        code_re = r'[A-Z]{3} \d{4}[A-Z]? (.*?) (\d{1}) Credits?'
+        title = title.replace("\xa0", " ")
+        match = re.search(code_re, title)
+        name = ""
+        credits = ""
+        if match:
+            name = match.group(1)
+            credits = match.group(2)
+
+        extras = course.find_all("p", class_="courseblockextra")
+        prereq = ""
+        coreq = ""
+        attr = ""
+        for extra in extras:
+            bold_text = extra.find("strong")
+            if bold_text and "Prereq" in bold_text.get_text():
+                prereq = extra.get_text()[14:].strip('"').strip().strip('"')
+                prereq = prereq.replace("\xa0", " ")
+                prereq = prereq.replace(",", ";")
+            if bold_text and "Coreq" in bold_text.get_text():
+                coreq = extra.get_text()[13:].strip('"').strip().strip('"')
+                coreq = coreq.replace("\xa0", " ")
+                coreq = coreq.replace(",", ";")
+            if bold_text and "Attrib" in bold_text.get_text():
+                attr = extra.get_text()[12:].strip('"').strip().strip('"')
+                attr = attr.replace("\xa0", " ")
+                attr = attr.replace(",", ";")
+
+        if (name and credits):
+            with open("courses.csv", "a", newline="", encoding="utf-8") as csvfile:
+                try:
+                    if prereq:
+                        parseable_prereq = Normalizer.get_parseable_string(prereq)
+                    else:
+                        parseable_prereq = ""
+                    if coreq:
+                        parseable_coreq = Normalizer.get_parseable_string(prereq)
+                    else:
+                        parseable_coreq = ""
+                    writer = csv.writer(csvfile)
+                    row = [course_code, name, credits, prereq, parseable_prereq, coreq, parseable_coreq, attr]
+                    writer.writerow(row)
+                except Exception as e:
+                    print("Error was found while saving " + title)
+                    print(e)
+            return row
+        # look it up, and add it to the database and courses.csv?  
+    
     def write_courses_csv(dept_link, file_name):
         page = Crawler.get_page(dept_link)
         courses = page.find_all("div", class_ = "courseblock")
@@ -270,6 +329,7 @@ class CatalogWebsite:
             title = title.replace("\xa0", " ")
             second_space_index = title.find(" ", 4)
             code = title[0:second_space_index]
+            code = code[0:3] + code[4:]
             name = title[second_space_index + 1:].strip('"')
             credits_text = course.find("span", class_="credits").get_text()
             credits = re.search(r'(.*?) Credit', credits_text).group(1)
@@ -296,7 +356,15 @@ class CatalogWebsite:
             with open(file_name, "a", newline="", encoding="utf-8") as csvfile:
                 try:
                     writer = csv.writer(csvfile)
-                    writer.writerow([code, name, credits, prereq, Normalizer.clean_normalize(prereq), coreq, Normalizer.clean_normalize(coreq), attr])
+                    if prereq:
+                        parseable_prereq = Normalizer.get_parseable_string(prereq)
+                    else:
+                        parseable_prereq = ""
+                    if coreq:
+                        parseable_coreq = Normalizer.get_parseable_string(prereq)
+                    else:
+                        parseable_coreq = ""
+                    writer.writerow([code, name, credits, prereq, parseable_prereq, coreq, parseable_coreq, attr])
                     count += 1
                 except Exception as e:
                     print("Error was found while saving " + title)

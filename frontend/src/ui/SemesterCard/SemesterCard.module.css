@@ -1,0 +1,29 @@
+.card {
+    background-color: var(--secondary);
+    padding: 10px;
+    border: 1px solid var(--contrast);
+
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.semesterTitle {
+    margin: 0px;
+    font-size: large;
+    font-style: italic;
+}
+
+
+.top {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.courseList {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}

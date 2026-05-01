@@ -1,0 +1,49 @@
+.visible {
+    visibility: visible;
+    
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+}
+
+.hidden {
+    display: none;
+    visibility: hidden;
+}
+
+.container {
+    padding: 15px;
+    flex: 1;
+    min-height: 0;
+    gap: 15px;
+
+    display: flex;
+    flex-direction: column;
+}
+
+.topPanel {
+    flex: 0 0 auto;
+
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.bottomPanel {
+    flex: 1;
+    min-height: 0;
+    gap: 15px;
+
+    display: flex;
+    flex-direction: column;
+}
+
+.semesters {
+    flex: 1;
+    min-height: 0;
+    overflow-y: scroll;
+
+    display: flex;
+    flex-direction: column;
+    gap: 10px; 
+}

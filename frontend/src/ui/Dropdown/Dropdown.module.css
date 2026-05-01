@@ -1,0 +1,15 @@
+.dropdownContainer option, select {
+    font-family: "Anonymous Pro", monospace;
+    font-size: medium;
+    padding: 10px;
+}
+
+.dropdownContainer {
+    display: flex;
+    flex-direction: column;
+
+}
+
+select {
+    flex-grow: 1;
+}

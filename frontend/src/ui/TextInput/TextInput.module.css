@@ -1,0 +1,57 @@
+.searchContainer .dropdownContainer {
+    visibility: hidden;
+    display: none;
+    max-height: 20vh;
+    overflow-y: scroll;
+}
+
+.searchContainer:focus-within .dropdownContainer {
+    visibility: visible;
+    display: block;
+    width: 100%;
+}
+
+.searchContainer {
+    flex: 1;
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.dropdownContainer:hover {
+    visibility: visible;
+    display: block;
+}
+
+.dropdownContainer {
+    width: inherit;
+    border: 1px solid var(--contrast);
+}
+
+.hidden {
+    visibility: hidden;
+    display: none;
+}
+
+.dropdownItem {
+    border-bottom: 1px solid var(--contrast);
+    background-color: var(--secondary);
+    padding: 4px;
+}
+
+.dropdownItem:hover {
+    background-color: var(--tertiary);
+    font-style: italic;
+}
+
+textarea {
+    resize: none;
+    font-family: "Anonymous Pro", monospace;
+    font-size: large;
+    padding: 10px;
+    width: 100%;
+    text-wrap: balance;
+    box-sizing: border-box;
+}

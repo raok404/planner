@@ -1,0 +1,23 @@
+.contentWrapper {
+    padding: auto;
+    display:flex;
+    flex-direction: column;
+    align-items: center;
+
+    flex-grow: 1;
+}
+
+.spacer {
+    height: 25vh;
+}
+
+.main {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8vh;
+}
+
+.mainText {
+    font-size: 5vw;
+}

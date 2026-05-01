@@ -1,0 +1,26 @@
+.nav {
+    padding: 5px 60px;
+    border-bottom: solid 1px var(--contrast);
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+
+    background-color: var(--secondary);
+    font-weight: 500;
+}
+
+.leftNav {
+    display: flex;
+    flex-direction: row;
+    gap: 30px;
+}
+
+.rightNav {
+    display: flex;
+    flex-direction: row;
+    gap: 30px;
+}
+
+p {
+    font-size: x-large;
+}
