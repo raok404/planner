@@ -6,7 +6,12 @@ import { Node } from "../../utils/node";
 import { combinePrereqCoreq } from "../../utils/evalUtils";
 
 export default function Planner() {
-    const [plan, setPlan] = useState([{"number": 1, "courses": []}])
+    const [plan, setPlan] = useState(() => {
+        const saved = localStorage.getItem("plan");
+        return saved
+        ? JSON.parse(saved)
+        : [{"number": 1,"courses": []}];
+    });
     const [planEvaluation, setPlanEvaluation] = useState({})
     const [courses, setCourses] = useState([])
     const [programs, setPrograms] = useState([])
@@ -48,6 +53,9 @@ export default function Planner() {
 
     useEffect(() => {
         function getEvalStatus() {
+            if (!courses.length) {
+                return {};
+            }
             let evalStatuses = {};
             let prevTakenCourses = [];
             for (const sem of plan) {
@@ -83,8 +91,10 @@ export default function Planner() {
         }
 
         setPlanEvaluation(getEvalStatus());
+        
+        localStorage.setItem("plan", JSON.stringify(plan));
 
-    }, [plan])
+    }, [plan, courses])
 
     const getCourseInfo = (courseCode) => {
         return courses.find((item)=> item.course_code == courseCode);
