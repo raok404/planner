@@ -1,6 +1,8 @@
 .card {
     background-color: var(--secondary);
-    padding: 10px;
+    padding-top: 10px;
+    padding-left: 10px;
+    padding-right: 10px;
     border: 1px solid var(--contrast);
 
     display: flex;

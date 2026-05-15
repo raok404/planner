@@ -1,0 +1,13 @@
+.aboutContent {
+    padding: 50px;
+}
+
+.aboutContent p {
+    margin: 0;
+    padding-bottom: 2px;
+    margin-bottom: 10px;
+}
+
+a {
+    font-size: larger;
+}
