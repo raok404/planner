@@ -1,7 +1,7 @@
 from django.db import models
 from backend.util_functions import get_prereq_tree_json
 from backend.util_classes import CatalogWebsite
-import json
+import json, uuid
 # Create your models here.
 
 class Course(models.Model):
@@ -96,4 +96,6 @@ class Program(models.Model):
                 print(e)
                 print(course)
 
-    
+class Plan(models.Model):
+    plan = models.JSONField()
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)

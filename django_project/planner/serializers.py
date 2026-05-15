@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from planner.models import Course, Program
+from planner.models import Course, Program, Plan
 
 class CourseSerializer(serializers.ModelSerializer):
     class Meta:
@@ -10,3 +10,8 @@ class ProgramSerializer(serializers.ModelSerializer):
     class Meta:
         model = Program
         fields = ["id", "name", "program_type", "courses_text", "recommended_courses"]
+
+class PlanSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Plan
+        fields = ["id", "plan"]
