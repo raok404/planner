@@ -129,13 +129,57 @@ export default function Planner() {
         }
     }
 
+    const handleDragEnd = (result) => {
+        if (!result.destination) {
+            return;
+        }
+        const source = result.source
+        const destination = result.destination
+
+        const sourceSemester = +source.droppableId;
+        const destSemester = +destination.droppableId;
+
+        const sourceIndex = source.index;
+        const destIndex = destination.index;
+
+        if (sourceSemester === destSemester && source.index === destination.index) {
+            return;
+        }
+
+        setPlan(prev => {
+            const newPlan = [ ...prev ];
+
+            const sourceCourses = [...newPlan[sourceSemester].courses];
+            const destCourses = (sourceSemester === destSemester)
+                ? sourceCourses
+                : [...newPlan[destSemester].courses];
+
+            const [movedCourse] = sourceCourses.splice(source.index, 1);
+
+            destCourses.splice(destination.index, 0, movedCourse);
+
+            // update plan
+            newPlan[sourceSemester] = {
+            ...newPlan[sourceSemester],
+            courses: sourceCourses,
+            };
+
+            newPlan[destSemester] = {
+            ...newPlan[destSemester],
+            courses: destCourses,
+            };
+
+            return newPlan;
+        });
+    }
+
     return (
         <div className={styles.plannerWrapper}>
             <div className={styles.panelContainer}>
                 <SidePanel programOptions={programOptions} programInfo={programInfo} getCourseInfo={getCourseInfo} onChangeSelectedProgram={onChangeSelectedProgram}/>
             </div>
             <div className={styles.plannerBoardContainer}>
-                <PlannerBoard getCourseInfo={getCourseInfo} courseOptions={courseOptions} plan={plan} getEval={getEval} onAddSemester={onAddSemester} onDeleteSemester={onDeleteSemester} onUpdatePlan={onUpdatePlan} />
+                <PlannerBoard getCourseInfo={getCourseInfo} courseOptions={courseOptions} plan={plan} getEval={getEval} onAddSemester={onAddSemester} onDeleteSemester={onDeleteSemester} onUpdatePlan={onUpdatePlan} handleDragCourse={handleDragEnd} />
             </div>
         </div>
     );

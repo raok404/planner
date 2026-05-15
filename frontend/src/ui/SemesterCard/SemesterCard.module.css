@@ -6,6 +6,8 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
+
+    flex: 1;
 }
 
 .semesterTitle {
@@ -25,5 +27,11 @@
 .courseList {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+
+    height: auto;
+    min-height: 10px;
+}
+
+.courseItem {
+    margin-bottom: 10px;
 }

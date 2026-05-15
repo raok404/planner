@@ -5,8 +5,9 @@ import CourseCard from "../CourseCard/CourseCard";
 import SemesterCard from "../SemesterCard/SemesterCard";
 import Button from "../Button/Button";
 import Dropdown from "../Dropdown/Dropdown";
+import { DragDropContext } from '@hello-pangea/dnd';
 
-export default function PlannerBoard({ getCourseInfo, courseOptions, plan, getEval, onAddSemester, onDeleteSemester, onUpdatePlan }) {
+export default function PlannerBoard({ getCourseInfo, courseOptions, plan, getEval, onAddSemester, onDeleteSemester, onUpdatePlan, handleDragCourse }) {
     const [selectedCourse, setSelectedCourse] = useState("")
     const [selectedSemNumber, setSelectedSemNumber] = useState(1)
 
@@ -49,11 +50,26 @@ export default function PlannerBoard({ getCourseInfo, courseOptions, plan, getEv
                 </div>
             </div>
             <div className={styles.bottomPanel}>
-                <div className={styles.semesters}>
-                    {plan.map((semester=>
-                        <SemesterCard key={semester.number} number={semester.number} courses={semester.courses} getCourseInfo={getCourseInfo} getEval={getEval} onDeleteCourse={onDeleteCourse} onDeleteSemester={onDeleteSem} />
-                    ))}
-                </div>
+                <DragDropContext
+                    // onDragStart={this.onDragStart}
+                    // onDrageUpdate={this.onDragUpdate}
+                    onDragEnd={result => handleDragCourse(result)}
+                >
+                    <div className={styles.semesters}>
+                        {plan.map(((semester, index)=>
+                                    <SemesterCard
+                                        key={semester.number}
+                                        number={semester.number}
+                                        courses={semester.courses}
+                                        getCourseInfo={getCourseInfo}
+                                        getEval={getEval}
+                                        onDeleteCourse={onDeleteCourse}
+                                        onDeleteSemester={onDeleteSem} 
+                                        droppableId={index.toString()}
+                                    />
+                        ))}
+                    </div>
+                </DragDropContext>
                 <div>
                     <Button onClick={onAddSemester}>Add a Semester</Button>
                 </div>
