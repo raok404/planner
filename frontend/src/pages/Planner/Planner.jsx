@@ -75,7 +75,7 @@ export default function Planner() {
 
                     if (courseInfo.coreqs_json) {
                         const prereqTree = Node.getRootFromJSON(courseInfo.coreqs_json);
-                        coreqStatus = prereqTree.evaluateDetail(currentCourses)
+                        coreqStatus = prereqTree.evaluateDetail([...currentCourses, ...prevTakenCourses])
                     }
                     else {
                         coreqStatus = {"eligible": true, "other": false, "missing": [], "satisfied": []}
