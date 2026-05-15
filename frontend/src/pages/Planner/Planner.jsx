@@ -1,11 +1,13 @@
 import styles from "./Planner.module.css"
 import { useState, useEffect } from "react";
+import { useParams } from "react-router";
 import SidePanel from "../../ui/SidePanel/SidePanel";
 import PlannerBoard from "../../ui/PlannerBoard/PlannerBoard";
 import { Node } from "../../utils/node";
 import { combinePrereqCoreq } from "../../utils/evalUtils";
 
 export default function Planner() {
+    const { planId } = useParams();
     const [plan, setPlan] = useState(() => {
         const saved = localStorage.getItem("plan");
         return saved
@@ -45,10 +47,21 @@ export default function Planner() {
             setCourses(data);
         }
 
+        async function fetchSavedPlan() {
+            if (planId) {
+                const res = await fetch("http://127.0.0.1:8000/api/plans/" + planId + "/");
+                const data = await res.json();
+                if ("plan" in data) {
+                    setPlan(data.plan)
+                }
+            }
+        }
+
         fetchProgramOptions();
         fetchPrograms();
         fetchCourseOptions();
         fetchCourses();
+        fetchSavedPlan();
     }, []);
 
     useEffect(() => {

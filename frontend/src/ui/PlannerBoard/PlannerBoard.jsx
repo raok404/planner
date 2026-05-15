@@ -5,11 +5,14 @@ import CourseCard from "../CourseCard/CourseCard";
 import SemesterCard from "../SemesterCard/SemesterCard";
 import Button from "../Button/Button";
 import Dropdown from "../Dropdown/Dropdown";
+import SavePopup from "../SavePopup/SavePopup";
 import { DragDropContext } from '@hello-pangea/dnd';
 
 export default function PlannerBoard({ getCourseInfo, courseOptions, plan, getEval, onAddSemester, onDeleteSemester, onUpdatePlan, handleDragCourse }) {
     const [selectedCourse, setSelectedCourse] = useState("")
     const [selectedSemNumber, setSelectedSemNumber] = useState(1)
+    const [popupVisible, setPopupVisible] = useState(false);
+    const [savedId, setSavedId] = useState("");
 
     const getSemesterRange = () => {
         let range = []
@@ -37,6 +40,31 @@ export default function PlannerBoard({ getCourseInfo, courseOptions, plan, getEv
             }
         }
         onDeleteSemester(num);
+    }
+
+    const onSave = () => {
+        async function putPlan(plan) {
+            const res = await fetch("http://127.0.0.1:8000/api/plans/", {
+                method: 'POST',
+                body: JSON.stringify({
+                    "plan": plan,
+                })
+            })
+            const data = await res.json();
+            return data;
+        }
+
+        async function updatePopup() {
+            const res = await putPlan(plan);
+            if ("id" in res) {
+                setSavedId(res.id);
+            setPopupVisible(true);
+            }
+        }
+        
+        updatePopup();
+
+        return;
     }
 
     return(
@@ -70,8 +98,12 @@ export default function PlannerBoard({ getCourseInfo, courseOptions, plan, getEv
                         ))}
                     </div>
                 </DragDropContext>
-                <div>
+                <div className={styles.bottomButtons}>
                     <Button onClick={onAddSemester}>Add a Semester</Button>
+                    <Button onClick={onSave}>Save</Button>
+                </div>
+                <div className={popupVisible ? styles.savePopup : styles.hidden}>
+                    <SavePopup planId={savedId} onClose={()=> {setPopupVisible(false)}}></SavePopup>
                 </div>
             </div>
         </div>

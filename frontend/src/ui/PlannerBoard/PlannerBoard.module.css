@@ -47,3 +47,18 @@
     flex-direction: column;
     gap: 10px; 
 }
+
+.bottomButtons {
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+}
+
+.savePopup {
+    display: block;
+    visibility: visible;
+
+    background-color: var(--secondary);
+    border: 1px solid var(--contrast);
+    padding: 10px;
+}

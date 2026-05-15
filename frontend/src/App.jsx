@@ -12,6 +12,7 @@ function App() {
         <Route path="" element={<Layout />}>
           <Route index element={<Planner />} />
           <Route path="about" element={<About />} />
+          <Route path="/:planId" element={<Planner />} />
         </Route>
       </Routes>
     </BrowserRouter>
