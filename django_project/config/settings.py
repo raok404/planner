@@ -27,6 +27,7 @@ DEBUG = False
 DATABASE_URL = os.environ["DATABASE_URL"]
 SECRET_KEY = os.environ["SECRET_KEY"]
 ALLOWED_HOSTS = os.environ.get("ALLOWED_HOSTS", "").split(",")
+FRONTEND_ORIGIN = os.environ["FRONTEND_ORIGIN"]
 
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
@@ -42,11 +43,11 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'planner',
     'rest_framework',
-    'corsheaders', # for development
+    'corsheaders',
 ]
 
 MIDDLEWARE = [
-    'corsheaders.middleware.CorsMiddleware', # for development
+    'corsheaders.middleware.CorsMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
@@ -84,7 +85,7 @@ DATABASES = {
     'default': dj_database_url.config(
         # Replace this value with your local database's connection string.
         default=DATABASE_URL,
-        conn_max_age=600
+        conn_max_age=60
     )
 }
 
@@ -134,4 +135,4 @@ if not DEBUG:
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # for development
-CORS_ALLOWED_ORIGINS = ["http://localhost:5173"]
+CORS_ALLOWED_ORIGINS = [FRONTEND_ORIGIN]

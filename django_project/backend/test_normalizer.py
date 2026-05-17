@@ -84,5 +84,9 @@ class TestGetTokens(unittest.TestCase):
         output = ["PHY2048", "AND", "PHY2048L", "OR", "BSC2058", "AND", "BSC2058L"]
         self.assertEqual(output, Normalizer.get_parser_input(input))
 
+    def test_dont_capture_random_3_nums(self):
+        input = "Any of the following: minimal acceptable score on the online mathematics placement exam; a grade of C in a MAC course numbered 1147 or higher; AP credit for MAC 2311; IB credit for a MAC course numbered 1147 or higher. Any course grades; AP or IB scores used to meet this prerequisite must be on file at UF by registration."
+        self.assertEqual(False, "RED1147" in Normalizer.get_parser_input(input))
+
 if __name__ == '__main__':
     unittest.main()
