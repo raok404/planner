@@ -100,11 +100,13 @@ export default function Planner() {
                     if (evalStatuses[course].missing.indexOf(course) > -1) {
                         evalStatuses[course].missing.splice(selfIndex, 1);
                     }
+                    if (evalStatuses[course].missing.length == 0) {
+                        evalStatuses[course].eligible == true;
+                    }
                     
                 }
                 prevTakenCourses.push(...sem.courses)
             }
-
             return evalStatuses;
         }
 
