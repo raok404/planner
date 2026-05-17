@@ -24,3 +24,7 @@
 p {
     font-size: x-large;
 }
+
+.link:hover {
+    text-decoration: underline;
+}

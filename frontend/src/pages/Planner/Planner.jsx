@@ -1,12 +1,19 @@
 import styles from "./Planner.module.css"
 import { useState, useEffect } from "react";
+import { useParams } from "react-router";
 import SidePanel from "../../ui/SidePanel/SidePanel";
 import PlannerBoard from "../../ui/PlannerBoard/PlannerBoard";
 import { Node } from "../../utils/node";
 import { combinePrereqCoreq } from "../../utils/evalUtils";
 
 export default function Planner() {
-    const [plan, setPlan] = useState([{"number": 1, "courses": []}])
+    const { planId } = useParams();
+    const [plan, setPlan] = useState(() => {
+        const saved = localStorage.getItem("plan");
+        return saved
+        ? JSON.parse(saved)
+        : [{"number": 1,"courses": []}];
+    });
     const [planEvaluation, setPlanEvaluation] = useState({})
     const [courses, setCourses] = useState([])
     const [programs, setPrograms] = useState([])
@@ -40,14 +47,28 @@ export default function Planner() {
             setCourses(data);
         }
 
+        async function fetchSavedPlan() {
+            if (planId) {
+                const res = await fetch("http://127.0.0.1:8000/api/plans/" + planId + "/");
+                const data = await res.json();
+                if ("plan" in data) {
+                    setPlan(data.plan)
+                }
+            }
+        }
+
         fetchProgramOptions();
         fetchPrograms();
         fetchCourseOptions();
         fetchCourses();
+        fetchSavedPlan();
     }, []);
 
     useEffect(() => {
         function getEvalStatus() {
+            if (!courses.length) {
+                return {};
+            }
             let evalStatuses = {};
             let prevTakenCourses = [];
             for (const sem of plan) {
@@ -67,7 +88,7 @@ export default function Planner() {
 
                     if (courseInfo.coreqs_json) {
                         const prereqTree = Node.getRootFromJSON(courseInfo.coreqs_json);
-                        coreqStatus = prereqTree.evaluateDetail(currentCourses)
+                        coreqStatus = prereqTree.evaluateDetail([...currentCourses, ...prevTakenCourses])
                     }
                     else {
                         coreqStatus = {"eligible": true, "other": false, "missing": [], "satisfied": []}
@@ -83,8 +104,10 @@ export default function Planner() {
         }
 
         setPlanEvaluation(getEvalStatus());
+        
+        localStorage.setItem("plan", JSON.stringify(plan));
 
-    }, [plan])
+    }, [plan, courses])
 
     const getCourseInfo = (courseCode) => {
         return courses.find((item)=> item.course_code == courseCode);
@@ -119,13 +142,57 @@ export default function Planner() {
         }
     }
 
+    const handleDragEnd = (result) => {
+        if (!result.destination) {
+            return;
+        }
+        const source = result.source
+        const destination = result.destination
+
+        const sourceSemester = +source.droppableId;
+        const destSemester = +destination.droppableId;
+
+        const sourceIndex = source.index;
+        const destIndex = destination.index;
+
+        if (sourceSemester === destSemester && source.index === destination.index) {
+            return;
+        }
+
+        setPlan(prev => {
+            const newPlan = [ ...prev ];
+
+            const sourceCourses = [...newPlan[sourceSemester].courses];
+            const destCourses = (sourceSemester === destSemester)
+                ? sourceCourses
+                : [...newPlan[destSemester].courses];
+
+            const [movedCourse] = sourceCourses.splice(source.index, 1);
+
+            destCourses.splice(destination.index, 0, movedCourse);
+
+            // update plan
+            newPlan[sourceSemester] = {
+            ...newPlan[sourceSemester],
+            courses: sourceCourses,
+            };
+
+            newPlan[destSemester] = {
+            ...newPlan[destSemester],
+            courses: destCourses,
+            };
+
+            return newPlan;
+        });
+    }
+
     return (
         <div className={styles.plannerWrapper}>
             <div className={styles.panelContainer}>
                 <SidePanel programOptions={programOptions} programInfo={programInfo} getCourseInfo={getCourseInfo} onChangeSelectedProgram={onChangeSelectedProgram}/>
             </div>
             <div className={styles.plannerBoardContainer}>
-                <PlannerBoard getCourseInfo={getCourseInfo} courseOptions={courseOptions} plan={plan} getEval={getEval} onAddSemester={onAddSemester} onDeleteSemester={onDeleteSemester} onUpdatePlan={onUpdatePlan} />
+                <PlannerBoard getCourseInfo={getCourseInfo} courseOptions={courseOptions} plan={plan} getEval={getEval} onAddSemester={onAddSemester} onDeleteSemester={onDeleteSemester} onUpdatePlan={onUpdatePlan} handleDragCourse={handleDragEnd} />
             </div>
         </div>
     );

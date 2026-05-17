@@ -1,11 +1,15 @@
 .card {
     background-color: var(--secondary);
-    padding: 10px;
+    padding-top: 10px;
+    padding-left: 10px;
+    padding-right: 10px;
     border: 1px solid var(--contrast);
 
     display: flex;
     flex-direction: column;
     gap: 10px;
+
+    flex: 1;
 }
 
 .semesterTitle {
@@ -25,5 +29,11 @@
 .courseList {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+
+    height: auto;
+    min-height: 10px;
+}
+
+.courseItem {
+    margin-bottom: 10px;
 }

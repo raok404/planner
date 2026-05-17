@@ -1,9 +1,10 @@
 from django.shortcuts import render
 from django.http import HttpResponse, JsonResponse
+from django.views.decorators.csrf import csrf_exempt
 from rest_framework.parsers import JSONParser
-from planner.models import Course, Program
-from planner.serializers import CourseSerializer, ProgramSerializer
-import json
+from planner.models import Course, Program, Plan
+from planner.serializers import CourseSerializer, ProgramSerializer, PlanSerializer
+import json, uuid
 
 # Create your views here.
 def index(request):
@@ -67,3 +68,31 @@ def program_detail(request, id):
     if request.method == "GET":
         serializer = ProgramSerializer(program)
         return JsonResponse(serializer.data)
+    
+def plan_detail(request, id):
+    try:
+        try:
+            uuid.UUID(str(id)) # check if it's a UUID
+        except ValueError:
+            return JsonResponse([{"number": 1,"courses": []}], safe=False)
+        
+        plan = Plan.objects.get(pk=id)
+    except Plan.DoesNotExist:
+        return JsonResponse([{"number": 1,"courses": []}], safe=False)
+    if request.method == "GET":
+        serializer = PlanSerializer(plan)
+        return JsonResponse(serializer.data)
+
+@csrf_exempt
+def plan_list(request):
+    if request.method == "GET":
+        plans = Plan.objects.all()
+        serializer = PlanSerializer(plans, many=True)
+        return JsonResponse(serializer.data, safe=False)
+    if request.method == "POST":
+        data = JSONParser().parse(request)
+        serializer = PlanSerializer(data=data)
+        if serializer.is_valid():
+            serializer.save()
+            return JsonResponse(serializer.data)
+        return JsonResponse(serializer.errors, status=400)
