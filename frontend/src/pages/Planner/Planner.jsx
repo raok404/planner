@@ -95,6 +95,10 @@ export default function Planner() {
                     }
 
                     evalStatuses[course] = combinePrereqCoreq(prereqStatus, coreqStatus);
+                    const selfIndex = evalStatuses[course].missing.indexOf(course)
+                    if (evalStatuses[course].missing.indexOf(course) > -1) {
+                        evalStatuses[course].missing.splice(selfIndex, 1);
+                    }
                     
                 }
                 prevTakenCourses.push(...sem.courses)
