@@ -9,6 +9,8 @@ import SavePopup from "../SavePopup/SavePopup";
 import { DragDropContext } from '@hello-pangea/dnd';
 
 export default function PlannerBoard({ getCourseInfo, courseOptions, plan, getEval, onAddSemester, onDeleteSemester, onUpdatePlan, handleDragCourse }) {
+    const apiUrl = import.meta.env.VITE_API_URL;
+    
     const [selectedCourse, setSelectedCourse] = useState("")
     const [selectedSemNumber, setSelectedSemNumber] = useState(1)
     const [popupVisible, setPopupVisible] = useState(false);
@@ -44,7 +46,7 @@ export default function PlannerBoard({ getCourseInfo, courseOptions, plan, getEv
 
     const onSave = () => {
         async function putPlan(plan) {
-            const res = await fetch("http://127.0.0.1:8000/api/plans/", {
+            const res = await fetch(apiUrl + "api/plans/", {
                 method: 'POST',
                 body: JSON.stringify({
                     "plan": plan,

@@ -7,6 +7,7 @@ import { Node } from "../../utils/node";
 import { combinePrereqCoreq } from "../../utils/evalUtils";
 
 export default function Planner() {
+    const apiUrl = import.meta.env.VITE_API_URL;
     const { planId } = useParams();
     const [plan, setPlan] = useState(() => {
         const saved = localStorage.getItem("plan");
@@ -24,32 +25,32 @@ export default function Planner() {
 
     useEffect(() => {
         async function fetchProgramOptions() {
-            const res = await fetch("http://127.0.0.1:8000/api/programs/options/")
+            const res = await fetch(apiUrl + "api/programs/options/")
             const data = await res.json();
             setProgramOptions(data);
         }
 
         async function fetchPrograms() {
-            const res = await fetch("http://127.0.0.1:8000/api/programs/")
+            const res = await fetch(apiUrl + "api/programs/")
             const data = await res.json();
             setPrograms(data);
         }
 
         async function fetchCourseOptions() {
-            const res = await fetch("http://127.0.0.1:8000/api/courses/options/")
+            const res = await fetch(apiUrl + "api/courses/options/")
             const data = await res.json();
             setCourseOptions(data)
         }
         
         async function fetchCourses() {
-            const res = await fetch("http://127.0.0.1:8000/api/courses/")
+            const res = await fetch(apiUrl + "api/courses/")
             const data = await res.json();
             setCourses(data);
         }
 
         async function fetchSavedPlan() {
             if (planId) {
-                const res = await fetch("http://127.0.0.1:8000/api/plans/" + planId + "/");
+                const res = await fetch(apiUrl + "api/plans/" + planId + "/");
                 const data = await res.json();
                 if ("plan" in data) {
                     setPlan(data.plan)
