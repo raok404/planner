@@ -101,7 +101,7 @@ export default function Planner() {
                         evalStatuses[course].missing.splice(selfIndex, 1);
                     }
                     if (evalStatuses[course].missing.length == 0) {
-                        evalStatuses[course].eligible == true;
+                        evalStatuses[course].eligible = true;
                     }
                     
                 }
