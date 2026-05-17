@@ -210,7 +210,7 @@ class PrereqString:
                 continue
 
             course = self.beginning_course_code(string[index:])
-            if course:
+            if course and (index == 0 or (index > 0 and not string[index-1].isalpha())):
                 index += len(course)
                 tokens.append(course)
                 continue
