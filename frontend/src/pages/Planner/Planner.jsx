@@ -20,7 +20,7 @@ export default function Planner() {
     const [programs, setPrograms] = useState([])
     const [programOptions, setProgramOptions] = useState([])
     const [courseOptions, setCourseOptions] = useState([])
-    const [programID, setProgramID] = useState(0)
+    const [loading, setLoading] = useState(true);
     const [programInfo, setProgramInfo] = useState(null)
 
     useEffect(() => {
@@ -58,11 +58,23 @@ export default function Planner() {
             }
         }
 
-        fetchProgramOptions();
-        fetchPrograms();
-        fetchCourseOptions();
-        fetchCourses();
-        fetchSavedPlan();
+        async function fetchAll() {
+            try {
+                fetchProgramOptions();
+                fetchPrograms();
+                fetchCourseOptions();
+                fetchCourses();
+                fetchSavedPlan();
+            }
+            catch (error) {
+                console.error(error);
+            }   
+            finally {
+                setLoading(false);
+            }
+        }
+        
+        fetchAll();
     }, []);
 
     useEffect(() => {
@@ -194,6 +206,7 @@ export default function Planner() {
     }
 
     return (
+        loading ? <div className={styles.loading}>Loading...</div> :
         <div className={styles.plannerWrapper}>
             <div className={styles.panelContainer}>
                 <SidePanel programOptions={programOptions} programInfo={programInfo} getCourseInfo={getCourseInfo} onChangeSelectedProgram={onChangeSelectedProgram}/>
