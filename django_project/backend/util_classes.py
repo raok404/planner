@@ -142,6 +142,14 @@ class Program:
                     degree = degree_regex.search(second_li.get_text())
                     if degree:
                         self.degree = degree.group(1)
+
+            # update name
+            potential_name_heading = self.soup.find("h1", id="page-title")
+            if potential_name_heading:
+                potential_name = potential_name_heading.get_text()
+                if self.name.lower().strip() != potential_name.lower().strip():
+                    self.name = self.name + " - " + potential_name
+
         except Exception as e:
             print(f"Error: {e} occurred while scraping info from {self.name}")
             with open("program_log.txt", "a") as file:
