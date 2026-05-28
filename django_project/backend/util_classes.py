@@ -186,8 +186,7 @@ class ProgramsWebsite:
         """Finds the url, checks if it's linking to a program or not, then writes to csv"""
         name = program_div.find("span", class_="title").get_text(strip=True)
         name = name.strip('"')
-        if " |" in name:
-            name = name.split(" |")[0] + " (" + ", ".join(name.split(" | ")[1:]) + ")"
+
         program_type = program_div.find("span", class_="type").get_text(strip=True)
         if " |" in program_type:
             program_type = program_type.split(" |")[0] + " (" + ", ".join(program_type.split(" | ")[1:]) + ")"
