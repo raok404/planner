@@ -20,7 +20,8 @@ export default function Planner() {
     const [programs, setPrograms] = useState([])
     const [programOptions, setProgramOptions] = useState([])
     const [courseOptions, setCourseOptions] = useState([])
-    const [loading, setLoading] = useState(true);
+    const [loading, setLoading] = useState(true)
+    const [programID, setProgramID] = useState(0)
     const [programInfo, setProgramInfo] = useState(null)
 
     useEffect(() => {
